@@ -12,7 +12,10 @@
     "migrar": "node --disable-warning=ExperimentalWarning scripts/migrar.mjs",
     "pre:migrar": "wrangler d1 migrations apply freddy-db-pre --remote",
     "pre:cargar": "wrangler d1 execute freddy-db-pre --remote --file datos.sql",
-    "pre:desplegar": "wrangler deploy && wrangler deploy -c wrangler.coach.jsonc"
+    "pre:desplegar": "wrangler deploy && wrangler deploy -c wrangler.coach.jsonc",
+    "cert:migrar": "wrangler d1 migrations apply freddy-db-cert --remote --env cert",
+    "cert:cargar": "wrangler d1 execute freddy-db-cert --remote --env cert --file datos.sql",
+    "cert:desplegar": "wrangler deploy --env cert && wrangler deploy -c wrangler.coach.jsonc --env cert"
   },
   "devDependencies": {
     "exceljs": "^4.4.0",

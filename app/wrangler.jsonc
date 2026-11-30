@@ -22,5 +22,24 @@
   ],
   "vars": { "ENTORNO": "pre" },
   "triggers": { "crons": ["0 4 * * *"] }, // limpieza diaria de sesiones caducadas
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+
+  // CERT: donde Freddy valida antes de PRO (rama cert, datos reales, detrás de Access).
+  // wrangler no hereda base, variables ni cron entre entornos: se repiten aquí.
+  "env": {
+    "cert": {
+      "name": "freddy-app-cert",
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "freddy-db-cert",
+          "database_id": "3630b729-d986-4b95-bfd3-bbd7b7980f1c",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": { "ENTORNO": "cert" },
+      "triggers": { "crons": ["0 4 * * *"] }
+    }
+  }
 }

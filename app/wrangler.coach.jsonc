@@ -24,5 +24,24 @@
   "vars": { "ENTORNO": "pre", "CF_TEAM_DOMAIN": "freddysport",
     "CF_ACCESS_AUD": "440a1ad4b21577bc844e8d6b5b1262dd5e2e271c1ae421cc220065d3374652b7" },
   "services": [{ "binding": "FEED", "service": "freddyfeed" }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+
+  // CERT: misma idea que en wrangler.jsonc. Sin CF_ACCESS_AUD el panel responde 503 (cerrado),
+  // así que hasta poner el AUD de su aplicación de Access no se ve nada.
+  "env": {
+    "cert": {
+      "name": "freddy-coach-cert",
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "freddy-db-cert",
+          "database_id": "3630b729-d986-4b95-bfd3-bbd7b7980f1c",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": { "ENTORNO": "cert", "CF_TEAM_DOMAIN": "freddysport", "CF_ACCESS_AUD": "" },
+      "services": [{ "binding": "FEED", "service": "freddyfeed" }]
+    }
+  }
 }
