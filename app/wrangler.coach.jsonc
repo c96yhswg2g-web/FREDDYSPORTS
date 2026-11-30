@@ -1,0 +1,28 @@
+// Worker del PANEL DEL COACH (PRE), protegido con Cloudflare Access.
+// CF_ACCESS_AUD es la "Application Audience" de la aplicación de Access de este Worker (no es secreta).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "account_id": "355260c9a7a6070fe963390dc7b22345",
+  "name": "freddy-coach-pre",
+  "main": "src/coach/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public-coach",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "freddy-db-pre",
+      "database_id": "d4376038-edf0-4569-a63a-d9aca7423e17",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": { "ENTORNO": "pre", "CF_TEAM_DOMAIN": "freddysport",
+    "CF_ACCESS_AUD": "440a1ad4b21577bc844e8d6b5b1262dd5e2e271c1ae421cc220065d3374652b7" },
+  "services": [{ "binding": "FEED", "service": "freddyfeed" }],
+  "observability": { "enabled": true }
+}

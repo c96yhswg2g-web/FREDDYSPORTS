@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Command Center | Freddy Entrenamiento</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<style>
+/* ---------- COLUMNA ---------- */
+#pColumna { --c-hi: var(--lime, var(--primary, #b9ff00)); --c-line: var(--line, var(--border, #262626)); --c-dim: var(--muted, var(--text-dim, #8a8a8a)); --c-red: var(--accent, #ff2b16); --c-amb: var(--amber, #ffb800); --c-surf: var(--surface, #0d0d0d); --c-bg: var(--bg, #080808); --c-ink: var(--ink, var(--text, #f3f0e8)); }
+#pColumna input, #pColumna select, #pColumna textarea { background: var(--c-bg); border: 1px solid var(--c-line); color: var(--c-ink); padding: 11px 12px; font: inherit; font-size: 0.85rem; font-weight: 600; outline: none; width: 100%; margin: 0; border-radius: 0; }
+#pColumna input:focus, #pColumna select:focus, #pColumna textarea:focus { border-color: var(--c-hi); }
+#pColumna input:disabled, #pColumna select:disabled { opacity: .35; }
+#pColumna textarea { min-height: 70px; resize: vertical; }
+.col-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start; }
+.col-lista { border: 1px solid var(--c-line); background: var(--c-surf); max-height: 78vh; overflow-y: auto; }
+.col-cli { padding: 15px 16px; border-bottom: 1px solid var(--c-line); cursor: pointer; border-left: 3px solid transparent; }
+.col-cli:hover { background: rgba(255,255,255,.03); }
+.col-cli.sel { border-left-color: var(--c-hi); background: rgba(185,255,0,.05); }
+.col-cli-n { font-weight: 800; text-transform: uppercase; font-size: 0.85rem; }
+.col-cli-e { font-size: 0.62rem; font-weight: 700; letter-spacing: .5px; margin-top: 6px; text-transform: uppercase; color: var(--c-dim); }
+.col-tag { display: inline-block; padding: 3px 7px; border: 1px solid; font-size: 0.6rem; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+.col-tag.pq { color: var(--c-dim); border-color: var(--c-line); }
+.col-tag.pe { color: var(--c-amb); border-color: var(--c-amb); }
+.col-tag.ev { color: var(--c-hi); border-color: var(--c-hi); }
+.col-tag.al { color: var(--c-red); border-color: var(--c-red); }
+.col-vacio { color: var(--c-dim); padding: 36px; text-align: center; font-weight: 700; border: 1px dashed var(--c-line); line-height: 1.6; font-size: 0.85rem; }
+.col-sub { display: flex; flex-wrap: wrap; margin-bottom: 22px; border-bottom: 1px solid var(--c-line); }
+.col-sub div { padding: 13px 18px; font-weight: 800; font-size: 0.72rem; letter-spacing: .8px; text-transform: uppercase; color: var(--c-dim); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.col-sub div.on { color: var(--c-hi); border-bottom-color: var(--c-hi); }
+.col-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.col-head h2 { margin: 0; font-weight: 900; font-size: 1.9rem; text-transform: uppercase; line-height: 1; }
+.col-alerta { border: 1px solid var(--c-red); background: rgba(255,43,22,.08); color: #ffc2b8; padding: 15px 17px; font-weight: 700; font-size: 0.85rem; margin-bottom: 18px; line-height: 1.5; }
+.col-alerta.amb { border-color: var(--c-amb); background: rgba(255,184,0,.06); color: #ffe2a0; }
+.col-q { display: grid; grid-template-columns: 250px minmax(0, 1fr); border: 1px solid var(--c-line); }
+.col-q div { padding: 10px 13px; border-bottom: 1px solid var(--c-line); font-size: 0.84rem; line-height: 1.45; }
+.col-q .l { color: var(--c-dim); font-weight: 700; text-transform: uppercase; font-size: 0.64rem; letter-spacing: .4px; background: var(--c-surf); }
+.col-q .v { white-space: pre-wrap; }
+.col-q .v.vacio { color: var(--c-line); }
+.col-q .sec { grid-column: 1 / -1; background: var(--c-surf); color: var(--c-hi); font-weight: 800; font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; }
+.col-q .hi, .col-red { color: var(--c-red); font-weight: 800; }
+.col-q .md { color: var(--c-amb); font-weight: 800; }
+.col-lbl { display: block; font-size: 0.62rem; text-transform: uppercase; color: var(--c-dim); font-weight: 800; margin-bottom: 6px; letter-spacing: .8px; }
+.col-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.col-intro { color: var(--c-dim); font-size: 0.8rem; line-height: 1.5; margin: 0 0 18px; }
+.col-bloque { border: 1px solid var(--c-line); margin-top: 22px; }
+.col-bloque-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 14px 16px; background: var(--c-surf); border-bottom: 1px solid var(--c-line); }
+.col-bloque-h b { font-size: 0.95rem; font-weight: 900; text-transform: uppercase; color: var(--c-hi); }
+.col-bloque-h span { font-size: 0.68rem; color: var(--c-dim); font-weight: 700; }
+.col-gate { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid var(--c-line); font-size: 0.8rem; font-weight: 700; color: var(--c-amb); cursor: pointer; }
+.col-gate input { width: 18px !important; height: 18px; flex: none; margin-top: 1px !important; accent-color: #b9ff00; }
+.col-thead, .col-test { display: grid; grid-template-columns: 30px minmax(150px, 1.5fr) 118px minmax(90px, 1fr) 66px 66px 74px minmax(120px, 1.4fr); gap: 7px; align-items: center; padding: 8px 12px; }
+.col-thead { font-size: 0.58rem; font-weight: 800; color: var(--c-dim); letter-spacing: .8px; text-transform: uppercase; border-bottom: 1px solid var(--c-line); }
+.col-test { border-bottom: 1px solid var(--c-line); }
+.col-test .num { font-weight: 900; color: var(--c-hi); font-size: 0.85rem; }
+.col-test .nm b { display: block; font-size: 0.82rem; font-weight: 800; }
+.col-test .nm span { font-size: 0.68rem; color: var(--c-dim); }
+.col-test.off { opacity: .4; }
+.col-test .m { display: none; }
+.col-bloque .col-obs { padding: 12px; }
+.col-btn { display: block; width: 100%; background: var(--c-hi); color: #080808; padding: 17px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; border: none; cursor: pointer; font-size: 0.82rem; margin-top: 24px; }
+.col-btn:disabled { opacity: .5; }
+.col-hist { border: 1px solid var(--c-line); border-left: 3px solid var(--c-hi); background: var(--c-surf); padding: 18px; margin-bottom: 14px; overflow-x: auto; }
+.col-hist h4 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 900; text-transform: uppercase; letter-spacing: .8px; color: var(--c-hi); }
+.col-hist h5 { margin: 16px 0 4px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--c-dim); }
+.col-hist table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.col-hist td, .col-hist th { text-align: left; padding: 6px 7px; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+.col-hist th { font-size: 0.58rem; color: var(--c-dim); text-transform: uppercase; letter-spacing: .8px; }
+.col-hist p { margin: 8px 0 0; font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap; }
+.col-hist p b { color: var(--c-hi); }
+@media (max-width: 1100px) {
+  .col-layout { grid-template-columns: 1fr; }
+  .col-q { grid-template-columns: 1fr; }
+  .col-q .l { border-bottom: 0; padding-bottom: 2px; }
+  .col-row3 { grid-template-columns: 1fr 1fr; }
+  .col-thead { display: none; }
+  .col-test { grid-template-columns: 1fr 1fr; padding: 12px; }
+  .col-test .num { display: none; }
+  .col-test .nm, .col-test .nt { grid-column: 1 / -1; }
+  .col-test .m { display: block; font-size: 0.58rem; font-weight: 800; color: var(--c-dim); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
+}
+
+/* ============================================================
+   COMMAND CENTER · FREDDYSPORT — estética EL MÉTODO
+   Grafito + lima · Geist / Saira / Doto · tarjetas redondeadas
+   ============================================================ */
+:root {
+--bg: #1f2327;
+--surface: #2a2f34;
+--surface2: #353b41;
+--paper: #f2f3f0;
+--paper2: #cfd3d6;
+--ink: #f2f3f0;
+--ink-strong: #ffffff;
+--ink-soft: #cfd3d6;
+--carbon: #14171a;
+--muted: #a7aeb4;
+--line: #3f464c;
+--line-soft: #59616a;
+--accent: #ff5a4a;
+--accent-hover: #ff7466;
+--lime: #b9ff00;
+--lime-dark: #a3e600;
+--amber: #ffb800;
+--font: 'Geist', Helvetica, Arial, sans-serif;
+--f-display: 'Saira', Helvetica, Arial, sans-serif;
+--f-num: 'Doto', 'Courier New', monospace;
+--r: 18px;
+}
+* { box-sizing: border-box; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; display: flex; height: 100vh; overflow: hidden; }
+button, input, select, textarea { font-family: inherit; }
+
+/* ---------- MENÚ LATERAL ---------- */
+aside { width: 250px; background: var(--carbon); display: flex; flex-direction: column; padding: 30px 16px 22px; overflow-y: auto; flex-shrink: 0; }
+.logo { font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 1.35rem; line-height: 1; text-transform: uppercase; color: var(--ink); margin: 0 6px 8px; }
+.logo span { color: var(--lime); }
+.logo-sub { font-family: var(--f-num); font-weight: 700; font-size: 0.72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--lime); margin: 0 6px 36px; }
+nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-item { padding: 13px 16px; cursor: pointer; font-weight: 500; font-size: 0.95rem; color: var(--muted); border-radius: 14px; transition: background .15s, color .15s; display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.nav-item:hover { color: var(--ink); background: rgba(255,255,255,.04); }
+.nav-item.active { color: var(--carbon); background: var(--lime); font-weight: 600; }
+.nav-badge { background: var(--lime); color: var(--carbon); font-size: 0.7rem; font-weight: 600; padding: 0 6px; height: 19px; min-width: 19px; line-height: 19px; border-radius: 10px; text-align: center; }
+.nav-item.active .nav-badge { background: var(--carbon); color: var(--lime); }
+.user-pill { margin-top: auto; padding: 16px 8px 0; font-size: 0.72rem; color: var(--muted); }
+
+/* ---------- CONTENIDO ---------- */
+main { flex: 1; min-width: 0; overflow-y: auto; padding: 40px 48px 60px; }
+.screen { display: none; }
+.active { display: block; }
+.screen.active { animation: emIn .25s ease-out; }
+@keyframes emIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+h1 { font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: .9; letter-spacing: -0.01em; text-transform: uppercase; margin: 0 0 28px; color: var(--ink); }
+h3 { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); margin: 0 0 14px; }
+h3::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); flex: none; }
+
+/* ---------- FORMULARIOS ---------- */
+input, textarea, select.field, .select { background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 14px 16px; width: 100%; margin-bottom: 12px; font-weight: 500; font-size: 16px; outline: none; border-radius: 14px; transition: border-color .15s, box-shadow .15s; }
+input::placeholder, textarea::placeholder { color: var(--muted); font-weight: 400; }
+input:focus, textarea:focus, select.field:focus, .select:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(185,255,0,.15); }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: #b9ff00; }
+select.field, .select, select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 40px; cursor: pointer; }
+.select { width: auto; min-width: 220px; font-weight: 600; }
+.master-select { margin-bottom: 20px; }
+textarea { resize: vertical; line-height: 1.45; }
+
+/* ---------- BOTONES ---------- */
+.btn { background: var(--lime); color: var(--carbon); min-height: 50px; padding: 14px 22px; font-weight: 600; font-size: 0.98rem; border: none; border-radius: 999px; cursor: pointer; width: 100%; transition: transform .12s, background .12s; }
+.btn:hover { background: var(--lime-dark); }
+.btn:active { transform: scale(.98); }
+.btn-lime { background: var(--lime); color: var(--carbon); }
+.btn-ghost { background: transparent; border: 1px solid var(--line-soft); color: var(--ink); }
+.btn-ghost:hover { border-color: var(--lime); color: var(--lime); background: transparent; }
+.btn-small { width: auto; min-height: 44px; padding: 10px 18px; font-size: 0.85rem; }
+
+/* ---------- HOY ---------- */
+.hoy-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 36px; align-items: start; }
+.summary-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
+.summary-item { background: var(--surface); border-radius: var(--r); padding: 18px 20px; }
+.summary-item .n { font-family: var(--f-num); font-size: 2.6rem; font-weight: 900; line-height: 1; }
+.summary-item .l { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: 600; letter-spacing: .06em; margin-top: 8px; }
+.sum-critico .n { color: var(--accent); }
+.sum-revisar .n { color: var(--amber); }
+.sum-optimo .n { color: var(--lime); }
+.p-card { padding: 18px 20px; background: var(--surface); border-radius: var(--r); border-left: 4px solid var(--line); margin-bottom: 10px; cursor: pointer; transition: background .15s; }
+.p-card:hover { background: var(--surface2); }
+.p-card.CRITICO { border-left-color: var(--accent); }
+.p-card.REVISAR { border-left-color: var(--amber); }
+.p-card.OPTIMO { border-left-color: var(--lime); }
+.p-top { display: flex; justify-content: space-between; gap: 12px; }
+.p-name { font-weight: 600; font-size: 1.05rem; color: var(--ink-strong); text-transform: uppercase; overflow-wrap: anywhere; }
+.p-meta { text-align: right; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.p-adh { font-family: var(--f-num); font-size: 1.4rem; font-weight: 900; color: var(--ink); }
+.p-motivo { color: var(--muted); font-size: 0.8rem; font-weight: 500; margin-top: 6px; }
+.p-consejo { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-soft); line-height: 1.5; }
+.p-consejo b { color: var(--lime); font-weight: 600; }
+.p-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.p-actions .btn { min-height: 42px; padding: 10px 16px; font-size: 0.85rem; flex: 1 1 160px; }
+.p-card.atendido { opacity: .55; }
+.p-card.atendido .p-name::after { content: ' ✓ Atendido'; font-size: 0.7rem; color: var(--lime); font-weight: 600; margin-left: 8px; }
+.empty { color: var(--muted); padding: 32px 20px; text-align: center; font-weight: 500; background: var(--surface); border-radius: var(--r); font-size: 0.92rem; line-height: 1.5; }
+.feed-card { padding: 15px 18px; background: var(--surface); border-radius: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.badge { display: inline-block; padding: 4px 10px; font-size: 0.68rem; font-weight: 600; border-radius: 999px; margin-right: 8px; text-transform: uppercase; border: 0; }
+.badge-RECORD { background: var(--amber); color: var(--carbon); }
+.badge-ALERTA { background: var(--accent); color: #fff; }
+.badge-SESION { background: var(--lime); color: var(--carbon); }
+
+/* ---------- INTELIGENCIA ---------- */
+.objetivo-panel, .feedback-panel { background: var(--surface); border-radius: 22px; padding: 22px; margin-bottom: 20px; }
+.objetivo-panel { border-left: 4px solid var(--lime); }
+.feedback-panel { border-left: 4px solid var(--amber); margin-top: 20px; }
+.objetivo-actual { font-weight: 600; font-size: 1.1rem; margin-bottom: 14px; }
+.objetivo-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.objetivo-form input { flex: 1 1 220px; margin-bottom: 0; }
+.objetivo-form button { width: auto; flex: 0 0 auto; }
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.card { background: var(--surface); border-radius: var(--r); padding: 22px; min-width: 0; }
+.card-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 10px; display: block; letter-spacing: .06em; }
+.card-value { font-family: var(--f-num); font-size: 2.3rem; font-weight: 900; line-height: 1.05; color: var(--ink); overflow-wrap: anywhere; }
+.card-value-sm { font-size: 0.95rem; font-weight: 500; line-height: 1.6; }
+.gauge-bar { height: 8px; background: var(--surface2); margin-top: 14px; overflow: hidden; border-radius: 99px; }
+.gauge-fill { height: 100%; background: var(--lime); border-radius: 99px; }
+.comercial-card { grid-column: span 4; border-left: 4px solid var(--amber); }
+.comercial-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.comercial-list li { padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; color: var(--ink-soft); line-height: 1.5; }
+.comercial-list li:last-child { border-bottom: none; }
+.comercial-list li:before { content: "→ "; color: var(--amber); font-weight: 700; }
+.carga-card { grid-column: span 4; border-left: 4px solid var(--lime); }
+.carga-item { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 14px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.carga-item:last-child { border-bottom: none; }
+.carga-badge { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; text-align: center; height: fit-content; border: 0; }
+.carga-badge.carga-SUBIR { background: var(--lime); color: var(--carbon); }
+.carga-badge.carga-BAJAR { background: var(--accent); color: #fff; }
+.carga-badge.carga-MANTENER { background: var(--surface2); color: var(--ink-soft); }
+.carga-ejercicio { grid-column: 2; font-weight: 600; font-size: 0.95rem; color: var(--ink-strong); }
+.carga-detalle { grid-column: 2; font-size: 0.86rem; color: var(--ink-soft); line-height: 1.45; margin-top: 2px; }
+.carga-meta { grid-column: 2; font-size: 0.72rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; font-weight: 600; }
+.fb-tipos { display: flex; gap: 8px; margin-bottom: 12px; }
+.fb-tipo-btn { flex: 1; padding: 12px; text-align: center; font-size: 0.85rem; font-weight: 600; border: 1px solid var(--line-soft); border-radius: 999px; cursor: pointer; color: var(--muted); }
+.fb-tipo-btn.active { border-color: var(--amber); background: var(--amber); color: var(--carbon); }
+.feedback-panel button { background: var(--amber); color: var(--carbon); }
+
+/* ---------- RUTINAS ---------- */
+.arch-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.arch-toolbar .master-select { margin-bottom: 0; }
+.builder { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 18px; }
+.library { max-height: 660px; overflow-y: auto; background: var(--surface); border-radius: var(--r); }
+.lib-filters { padding: 12px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; background: var(--surface); z-index: 2; }
+.lib-filters input, .lib-filters select { margin-bottom: 0; }
+.ej-card { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--surface2); border-radius: 14px; margin: 8px 10px; cursor: grab; font-size: 0.9rem; font-weight: 500; }
+.ej-thumb, .ej-thumb-fallback { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: var(--line); flex-shrink: 0; }
+.ej-thumb-fallback { display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.ej-tag { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; font-weight: 600; margin-top: 2px; }
+.drop-zone { min-height: 420px; border: 2px dashed var(--line); border-radius: 22px; padding: 14px; }
+.workout-item { background: var(--surface); border-radius: var(--r); border-left: 4px solid var(--lime); padding: 14px; margin-bottom: 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
+.wi-thumb, .wi-thumb-fallback { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--line); }
+.wi-thumb-fallback { display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.wi-params { display: grid; grid-template-columns: minmax(0, 1fr) 72px 72px 72px; gap: 8px; align-items: center; }
+.wi-nombre { grid-column: 1 / -1; font-weight: 600; color: var(--ink-strong); font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wi-remove { color: var(--accent); cursor: pointer; font-size: 0.75rem; font-weight: 600; }
+.wi-params input { margin-bottom: 0; padding: 10px; font-size: 15px; border-radius: 10px; }
+.wi-params input.wi-notas, .wi-params input.wi-video { grid-column: 1 / -1; }
+#videoPreview { position: fixed; z-index: 5000; width: 240px; height: 135px; background: #000; border: 2px solid var(--lime); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.45); display: none; pointer-events: none; }
+#videoPreview iframe, #videoPreview video { width: 100%; height: 100%; border: none; display: block; }
+
+/* ---------- HISTORIAL ---------- */
+.wi-hist { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 0.78rem; color: var(--ink-soft); background: var(--surface2); border-radius: 10px; padding: 8px 10px; }
+.wi-hist b { color: var(--ink-strong); font-weight: 600; }
+.wi-hist .h-lbl { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; font-weight: 600; letter-spacing: .04em; }
+.wi-hist .h-pr { color: var(--lime); }
+.wi-hist.vacio { color: var(--muted); }
+.spark { display: inline-block; vertical-align: middle; }
+.hist-resumen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.hist-resumen .card-value { font-size: 1.5rem; }
+.hist-tabs { display: flex; gap: 8px; margin: 6px 0 14px; }
+.hist-tab { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line-soft); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+.hist-tab.active { background: var(--lime); color: var(--carbon); border-color: var(--lime); }
+.hist-buscar { max-width: 360px; }
+.hist-tabla-wrap { overflow-x: auto; background: var(--surface); border-radius: var(--r); }
+.hist-tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.hist-tabla th { text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 12px 14px; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap; }
+.hist-tabla td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.hist-tabla td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hist-tabla .up { color: var(--lime); } .hist-tabla .down { color: var(--accent); }
+.hist-ses { background: var(--surface); border-radius: var(--r); margin-bottom: 10px; overflow: hidden; }
+.hist-ses-h { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px; cursor: pointer; align-items: center; }
+.hist-ses-h .f { font-weight: 600; color: var(--ink-strong); }
+.hist-ses-h .m { font-size: 0.75rem; color: var(--muted); text-align: right; }
+.hist-ses-b { display: none; padding: 0 18px 14px; }
+.hist-ses.open .hist-ses-b { display: block; }
+.hist-ej { padding: 10px 0; border-top: 1px solid var(--line); }
+.hist-ej-n { font-weight: 600; font-size: 0.9rem; }
+.hist-sets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.hist-set { background: var(--surface2); border-radius: 8px; padding: 4px 9px; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.hist-obs { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+@media (max-width: 760px) { .hist-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- ALTAVOZ ---------- */
+.altavoz-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.social-post { display: flex; gap: 12px; padding: 12px; background: var(--surface); border-radius: 16px; margin-bottom: 9px; }
+.social-post img { width: 58px; height: 58px; object-fit: cover; flex-shrink: 0; border-radius: 10px; }
+.sp-plat { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; color: var(--lime); }
+.sp-text { font-size: 0.88rem; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+.sp-date { font-size: 0.7rem; color: var(--muted); margin-top: 5px; }
+.tablon-item { padding: 16px 18px; background: var(--surface); border-radius: 16px; margin-bottom: 9px; position: relative; border: 1px solid transparent; }
+.tablon-item.fijado { border-color: var(--amber); }
+.ti-pin { position: absolute; top: 12px; right: 14px; font-size: 0.68rem; color: var(--amber); font-weight: 600; cursor: pointer; text-transform: uppercase; }
+.ti-titulo { font-weight: 600; font-size: 1rem; margin: 0 70px 6px 0; color: var(--ink-strong); }
+.ti-resumen { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.5; }
+.ti-meta { font-size: 0.7rem; color: var(--muted); margin-top: 8px; text-transform: uppercase; font-weight: 600; }
+.altavoz-subnav { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+.altavoz-subtab { padding: 11px 18px; font-size: 0.88rem; font-weight: 500; color: var(--ink); cursor: pointer; border: 1px solid var(--line-soft); border-radius: 999px; }
+.altavoz-subtab.active { color: var(--carbon); background: var(--lime); border-color: var(--lime); font-weight: 600; }
+.altavoz-subscreen { display: none; }
+.altavoz-subscreen.active { display: block; }
+.comms-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.comms-client { display: flex; align-items: center; gap: 10px; padding: 13px 15px; background: var(--surface); border-radius: 14px; margin-bottom: 7px; cursor: pointer; border: 1px solid transparent; }
+.comms-client:hover { border-color: var(--line-soft); }
+.comms-client.active { border-color: var(--lime); background: rgba(185,255,0,.07); }
+.comms-client-nombre { flex: 1; min-width: 0; font-weight: 600; font-size: 0.92rem; }
+.comms-client-preview { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-weight: 400; }
+.comms-unread { background: var(--lime); color: var(--carbon); font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+.comms-thread-box { background: var(--surface); border-radius: 22px; min-height: 420px; display: flex; flex-direction: column; overflow: hidden; }
+.comms-thread-msgs { flex: 1; padding: 18px; overflow-y: auto; max-height: 480px; }
+.comms-bubble { max-width: 78%; padding: 11px 15px; margin-bottom: 10px; font-size: 0.92rem; line-height: 1.45; }
+.comms-bubble.coach { background: var(--lime); color: var(--carbon); margin-left: auto; border-radius: 18px 18px 4px 18px; }
+.comms-bubble.cliente { background: var(--surface2); color: var(--ink); border-radius: 18px 18px 18px 4px; }
+.comms-bubble .cb-meta { font-size: 0.66rem; opacity: .7; margin-top: 5px; text-transform: uppercase; font-weight: 600; }
+.comms-reply { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--line); }
+.comms-reply textarea { flex: 1; height: 50px; margin-bottom: 0; resize: none; }
+.comms-reply button { width: auto; padding: 0 22px; }
+
+/* ---------- CLIENTES ---------- */
+.add-client-box { display: flex; gap: 10px; margin-bottom: 18px; }
+.add-client-box input { flex: 1; margin-bottom: 0; }
+.add-client-box button { width: auto; }
+.pin-reveal { background: var(--surface); border: 1px solid var(--lime); color: var(--lime); padding: 18px; margin-bottom: 18px; font-family: var(--f-num); font-weight: 700; font-size: 1.05rem; border-radius: var(--r); line-height: 1.6; }
+.cliente-card { background: var(--surface); border-radius: var(--r); margin-bottom: 9px; overflow: hidden; }
+.cliente-head { display: flex; align-items: center; gap: 14px; padding: 15px 16px; cursor: pointer; }
+.cliente-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; border: 2px solid var(--line); }
+.cliente-nombre { font-weight: 600; font-size: 1rem; flex: 1; min-width: 0; color: var(--ink-strong); overflow-wrap: anywhere; }
+.cliente-estado { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; border: 0; }
+.cliente-estado.ACTIVO { background: var(--lime); color: var(--carbon); }
+.cliente-estado.BAJA { background: var(--accent); color: #fff; }
+.cliente-body { display: none; padding: 0 16px 18px; border-top: 1px solid var(--line); }
+.cliente-card.open .cliente-body { display: block; }
+.cliente-section { margin-top: 16px; }
+.cliente-section-title { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--muted); letter-spacing: .06em; margin-bottom: 8px; }
+.avatar-picker, .color-picker, .tema-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.avatar-opt { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; cursor: pointer; }
+.avatar-opt.selected { border-color: var(--lime); background: rgba(185,255,0,.1); }
+.color-opt { width: 30px; height: 30px; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.color-opt.selected { border-color: #fff; }
+.tema-opt { width: 74px; cursor: pointer; text-align: center; border: 2px solid transparent; padding: 4px; border-radius: 12px; }
+.tema-opt.selected { border-color: var(--lime); }
+.tema-swatch { height: 32px; border-radius: 8px; }
+.tema-label { font-size: 0.66rem; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-top: 4px; display: block; }
+.tema-opt.selected .tema-label { color: var(--ink-strong); }
+.row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.row-actions button { width: auto; min-height: 42px; padding: 10px 16px; font-size: 0.85rem; }
+
+/* ---------- AVISOS ---------- */
+.toast { position: fixed; top: 16px; left: 50%; width: max-content; max-width: calc(100vw - 24px); background: var(--carbon); border: 1px solid var(--lime); color: var(--ink); padding: 14px 20px; font-weight: 600; font-size: 0.92rem; z-index: 9999; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transform: translate(-50%, -160%); visibility: hidden; transition: transform .3s, visibility .3s; }
+.toast.visible { transform: translate(-50%, 0); visibility: visible; }
+.toast.error { border-color: var(--accent); color: #ffd9d4; background: #2a1a18; }
+.login-gate { display: flex; align-items: center; justify-content: center; height: 100vh; width: 100vw; background: var(--bg); color: var(--muted); font-size: 0.95rem; }
+
+/* ---------- COLUMNA con estética EL MÉTODO ---------- */
+#pColumna { --c-line: #3f464c; --c-surf: #2a2f34; --c-bg: #1f2327; --c-dim: #a7aeb4; --c-red: #ff5a4a; }
+#pColumna input, #pColumna select, #pColumna textarea { background: var(--surface); border-radius: 12px; font-size: 15px; font-weight: 500; padding: 11px 12px; }
+#pColumna select { padding-right: 32px; background-position: calc(100% - 16px) 50%, calc(100% - 10px) 50%; }
+.col-lista, .col-bloque, .col-q, .col-hist, .col-vacio, .col-alerta { border-radius: var(--r); overflow: hidden; }
+.col-lista, .col-bloque, .col-q, .col-hist { border: 0 !important; background: var(--surface) !important; }
+.col-cli { border-bottom-color: var(--line) !important; }
+.col-tag { border-radius: 999px; padding: 4px 9px; }
+.col-head h2 { font-family: var(--f-display); font-style: italic; }
+.col-bloque-h { background: var(--surface2) !important; border-bottom: 0 !important; }
+.col-bloque-h b { font-family: var(--f-display); font-style: italic; font-size: 1.15rem; }
+.col-test .num { font-family: var(--f-num); font-size: 1rem; }
+.col-sub { border-bottom: 0 !important; gap: 8px; }
+.col-sub div { border: 1px solid var(--line-soft) !important; border-radius: 999px; padding: 10px 16px; margin: 0; color: var(--ink); font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 0.88rem; }
+.col-sub div.on { background: var(--lime); border-color: var(--lime) !important; color: var(--carbon); font-weight: 600; }
+.col-btn { border-radius: 999px; min-height: 54px; text-transform: none; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.col-gate input { accent-color: #b9ff00; }
+
+/* ---------- TABLET ---------- */
+@media (max-width: 1100px) {
+  main { padding: 32px 28px 60px; }
+  .hoy-grid, .altavoz-grid { grid-template-columns: 1fr; gap: 28px; }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comercial-card, .carga-card, .bento .card[style*="span 3"], .bento .card[style*="span 1"] { grid-column: 1 / -1 !important; }
+  .builder, .comms-grid { grid-template-columns: 1fr; }
+  .library { max-height: 360px; }
+}
+
+/* ---------- MÓVIL ---------- */
+@media (max-width: 760px) {
+  body { display: block; height: auto; min-height: 100vh; overflow: visible; font-size: 16px; }
+  aside { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); top: auto; width: auto; height: auto; z-index: 1000; padding: 7px; background: var(--carbon); border: 1px solid #2a2f34; border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.4); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  aside::-webkit-scrollbar { display: none; }
+  .logo, .logo-sub, .user-pill { display: none; }
+  nav { flex-direction: row; gap: 2px; width: max-content; min-width: 100%; }
+  .nav-item { flex: 1 0 auto; padding: 12px 14px; font-size: 0.9rem; justify-content: center; }
+  main { padding: 22px 16px calc(110px + env(safe-area-inset-bottom)); overflow: visible; }
+  h1 { font-size: clamp(2.6rem, 13vw, 3.4rem); margin-bottom: 20px; }
+  .summary-row { gap: 8px; }
+  .summary-item { padding: 14px; }
+  .summary-item .n { font-size: 2rem; }
+  .summary-item .l { font-size: 0.68rem; }
+  .p-card { padding: 16px; }
+  .p-top { flex-direction: column; gap: 6px; }
+  .p-meta { text-align: left; white-space: normal; }
+  .p-actions .btn { flex: 1 1 100%; }
+  .feed-card { flex-direction: column; align-items: flex-start; }
+  .feed-card > div:last-child { text-align: left !important; }
+  .select, .master-select { width: 100%; min-width: 0; }
+  .arch-toolbar > * { flex: 1 1 100%; }
+  .bento { grid-template-columns: 1fr; }
+  .card { padding: 18px; }
+  .card-value { font-size: 2rem; }
+  .bento .card[style*="height: 300px"] { height: 260px !important; }
+  .objetivo-form, .add-client-box { flex-direction: column; }
+  .objetivo-form button, .add-client-box button { width: 100%; }
+  .wi-params { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wi-params > input:not(.wi-notas):not(.wi-video):first-of-type { grid-column: auto; }
+  .workout-item { grid-template-columns: 1fr; }
+  .wi-thumb, .wi-thumb-fallback { display: none; }
+  #subTablon div[style*="max-width: 480px"] { max-width: 100% !important; }
+  #subTablon div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; gap: 0 !important; }
+  .comms-bubble { max-width: 88%; }
+  .comms-reply { flex-direction: column; }
+  .comms-reply button { width: 100%; min-height: 48px; }
+  .comms-thread-msgs { max-height: 55vh; }
+  .carga-item { grid-template-columns: 1fr; }
+  .carga-ejercicio, .carga-detalle, .carga-meta { grid-column: 1; }
+  .fb-tipos { flex-direction: column; }
+  #pColumna input, #pColumna select, #pColumna textarea { font-size: 16px; }
+  .col-head h2 { font-size: 1.7rem; }
+}
+
+#pColumna input, #pColumna select, #pColumna textarea { background-color: var(--surface); }
+#pColumna select { background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
+
+.diario-box { margin-top: 22px; }
+.diario-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.diario-cnt { display: inline-block; margin-left: 6px; background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 9px; font-size: .7rem; vertical-align: middle; }
+.d-card { border: 1px solid rgba(255,255,255,.1); border-left: 4px solid var(--lime); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: rgba(255,255,255,.03); cursor: pointer; }
+.d-card.leido { border-left-color: rgba(255,255,255,.18); opacity: .62; cursor: default; }
+.d-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.d-name { font-weight: 800; }
+.d-new { color: var(--lime); font-size: .62rem; margin-left: 6px; letter-spacing: .06em; }
+.d-meta { font-size: .68rem; color: var(--muted); font-weight: 700; }
+.d-txt { margin-top: 8px; font-size: .9rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.d-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.d-tag { font-size: .66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.08); }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Geist:wght@400;500;600&family=Saira:ital,wght@1,900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div id="videoPreview"></div>
+
+<aside>
+  <div class="logo">FREDDY <span>ENTRENAMIENTO</span></div>
+  <div class="logo-sub">COMMAND CENTER</div>
+  <nav>
+    <div class="nav-item active" data-tab="pHoy" onclick="tab('pHoy', this)"><span>Hoy</span><span class="nav-badge" id="badgeCriticos" style="display:none;">0</span></div>
+    <div class="nav-item" data-tab="pInteligencia" onclick="tab('pInteligencia', this)">Inteligencia</div>
+    <div class="nav-item" data-tab="pArquitectura" onclick="tab('pArquitectura', this)">Rutinas</div>
+    <div class="nav-item" data-tab="pHistorial" onclick="tab('pHistorial', this)">Historial</div>
+    <div class="nav-item" data-tab="pAltavoz" onclick="tab('pAltavoz', this)"><span>Altavoz</span><span class="nav-badge" id="badgeComms" style="display:none;">0</span></div>
+    <div class="nav-item" data-tab="pClientes" onclick="tab('pClientes', this)">Clientes</div>
+<div class="nav-item" data-tab="pColumna" onclick="tab('pColumna', this)"><span>COLUMNA</span><span class="nav-badge" id="badgeColumna" style="display:none;">0</span></div>
+  </nav>
+  <div class="user-pill" id="userPill">Protegido por Cloudflare Access</div>
+</aside>
+
+<main>
+
+  <section id="pHoy" class="screen active">
+    <h1>Hoy</h1>
+    <div class="summary-row">
+      <div class="summary-item sum-critico"><div class="n" id="numCritico">–</div><div class="l">Crítico</div></div>
+      <div class="summary-item sum-revisar"><div class="n" id="numRevisar">–</div><div class="l">Revisar</div></div>
+      <div class="summary-item sum-optimo"><div class="n" id="numOptimo">–</div><div class="l">Óptimo</div></div>
+    </div>
+    <div class="hoy-grid">
+      <div><h3>Quién necesita tu atención</h3><div id="priorityList"></div></div>
+      <div><h3>Actividad reciente</h3><div id="feedList"></div></div>
+    </div>
+    <div class="diario-box">
+      <div class="diario-head"><h3>Diarios <span id="diarioNuevos" class="diario-cnt" style="display:none"></span></h3><button class="btn btn-small btn-ghost" id="diarioTodo" onclick="marcarDiariosUI()" style="display:none">Marcar todo como leído</button></div>
+      <div id="diarioList"></div>
+    </div>
+  </section>
+
+  <section id="pInteligencia" class="screen">
+    <h1>Inteligencia</h1>
+    <select id="intelFilter" class="select master-select" onchange="loadIntel(this.value)"></select>
+
+    <div id="objetivoPanel" class="objetivo-panel" style="display:none;">
+      <span class="card-label">Objetivo actual</span>
+      <div class="objetivo-actual" id="objetivoActualTexto">—</div>
+      <div class="objetivo-form">
+        <input type="text" id="objInput" placeholder="Nuevo objetivo (ej: fuerza máxima en sentadilla)">
+        <input type="text" id="objFecha" placeholder="Fecha objetivo (opcional)">
+        <button class="btn btn-lime" onclick="guardarObjetivo()">Fijar objetivo</button>
+      </div>
+    </div>
+
+    <div class="bento" id="intelGrid" style="display:none">
+      <div class="card"><span class="card-label">Valor percibido</span><div class="card-value" id="vValor">--</div><div class="gauge-bar"><div class="gauge-fill" id="vValorBar" style="width:0%"></div></div></div>
+      <div class="card"><span class="card-label">Racha activa</span><div class="card-value" id="vRacha">--</div><div class="card-value-sm" id="vRachaSub" style="color:var(--muted); font-size:0.7rem;">semanas seguidas</div></div>
+      <div class="card"><span class="card-label">Vs. media del grupo</span><div class="card-value" id="vComparativa" style="font-size:1.4rem;">--</div></div>
+      <div class="card"><span class="card-label">Próximo hito</span><div class="card-value" id="vHito" style="font-size:1.4rem;">--</div></div>
+
+      <div class="card comercial-card"><span class="card-label">Recomendación comercial</span><ul class="comercial-list" id="vComercial"></ul></div>
+
+      <div class="card carga-card"><span class="card-label">Carga progresiva</span><div id="vCargaProgresiva"></div></div>
+
+      <div class="card"><span class="card-label">Adherencia 14 días</span><div id="vAdh" class="card-value">--</div></div>
+      <div class="card"><span class="card-label">Media RPE (histórico)</span><div id="vRpe" class="card-value">--</div></div>
+      <div class="card"><span class="card-label">Ejercicios registrados</span><div id="vPrs" class="card-value">--</div><div id="vHistSub" style="color:var(--muted); font-size:0.7rem; margin-top:4px;"></div></div>
+      <div class="card"><span class="card-label">Check-in medio</span><div class="card-value-sm" id="vCheckin">Sin datos aún</div></div>
+
+      <div class="card" style="grid-column: span 3; height: 300px;"><span class="card-label">Volumen por sesión · todo el historial <a href="#" id="vVerHist" onclick="irAHistorial(clienteIntelActual); return false;" style="color:var(--lime); text-transform:none; margin-left:8px;">Ver historial completo →</a></span><div style="height:250px;"><canvas id="intelChart"></canvas></div></div>
+      <div class="card" style="grid-column: span 1; overflow-y: auto; max-height: 300px;"><span class="card-label">Diario técnico</span><div id="vDiario" style="font-size: 0.74rem; line-height: 1.7; color: #999; margin-top: 8px;"></div></div>
+    </div>
+
+    <div id="feedbackPanel" class="feedback-panel" style="display:none;">
+      <span class="card-label">Contacto con el cliente</span>
+      <div class="fb-tipos">
+        <div class="fb-tipo-btn active" id="fbTipoFeedback" onclick="setFbTipo('FEEDBACK')">Feedback</div>
+        <div class="fb-tipo-btn" id="fbTipoReconocimiento" onclick="setFbTipo('RECONOCIMIENTO')">Reconocimiento</div>
+      </div>
+      <textarea id="fbMensaje" placeholder="Mensaje sobre su última sesión, progresión o un logro a reconocer…" style="min-height:80px;"></textarea>
+      <button class="btn" onclick="enviarFeedback()">Enviar</button>
+    </div>
+  </section>
+
+  <section id="pArquitectura" class="screen">
+    <h1>Rutinas</h1>
+    <div class="arch-toolbar">
+      <select id="archFilter" class="select master-select" onchange="updateDias(this.value)"></select>
+      <select id="archDia" class="select master-select" onchange="loadRoutine()"></select>
+      <button class="btn btn-ghost btn-small" onclick="duplicarDiaUI()">Duplicar día a…</button>
+      <button class="btn btn-ghost btn-small" style="border-color:var(--accent); color:var(--accent);" onclick="eliminarDiaUI()">Borrar día</button>
+    </div>
+    <div class="builder">
+      <div class="library">
+        <div class="lib-filters">
+          <input type="text" placeholder="Buscar ejercicio…" onkeyup="filterLib()" id="libSearch">
+          <select id="libPatron" class="field" onchange="filterLib()"><option value="">Todos los patrones</option></select>
+        </div>
+        <div id="libItems"></div>
+      </div>
+      <div>
+        <div id="archWorkspace" class="drop-zone"></div>
+        <button class="btn" style="margin-top:16px;" onclick="saveWorkout()">Implementar cambios</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pHistorial" class="screen">
+    <h1>Historial</h1>
+    <select id="histFilter" class="select master-select" onchange="loadHistorial(this.value)"></select>
+    <div id="histContenido"><div class="empty" style="margin-top:18px;">Elige un cliente para ver todo lo que ha registrado.</div></div>
+  </section>
+
+  <section id="pAltavoz" class="screen">
+    <h1>Altavoz</h1>
+    <div class="altavoz-subnav">
+      <div class="altavoz-subtab active" data-sub="subTablon" onclick="altavozSub('subTablon', this)">Tablón de anuncios</div>
+      <div class="altavoz-subtab" data-sub="subComms" onclick="altavozSub('subComms', this)">Comunicaciones personalizadas</div>
+    </div>
+
+    <div id="subTablon" class="altavoz-subscreen active">
+      <div class="altavoz-grid">
+        <div>
+          <h3>Redes sociales (lo que ven tus clientes)</h3>
+          <div id="socialFeed"><div class="empty">Cargando…</div></div>
+        </div>
+        <div>
+          <h3>Tablón de anuncios</h3>
+          <div style="max-width: 480px; margin-bottom: 22px;">
+            <input type="text" id="anTit" placeholder="Título del comunicado">
+            <textarea id="anRes" placeholder="Escribe el mensaje..." style="height: 100px;"></textarea>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+              <input type="text" id="anUrl" placeholder="URL acción (opcional)">
+              <input type="text" id="anBtn" placeholder="Texto botón">
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.68rem; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:13px;">
+              <input type="checkbox" id="anFijado" style="width:auto; margin:0;"> Fijar arriba
+            </label>
+            <button class="btn btn-lime" onclick="sendBroadcast()">Publicar</button>
+          </div>
+          <h3>Publicado</h3>
+          <div id="tablonList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="subComms" class="altavoz-subscreen">
+      <div class="comms-grid">
+        <div>
+          <h3>Clientes</h3>
+          <div id="commsClientList"><div class="empty">Cargando…</div></div>
+        </div>
+        <div>
+          <h3 id="commsThreadTitle">Selecciona un cliente</h3>
+          <div class="comms-thread-box">
+            <div class="comms-thread-msgs" id="commsMsgs"><div class="empty">Elige un cliente de la izquierda para ver su hilo de comunicación.</div></div>
+            <div class="comms-reply">
+              <textarea id="commsInput" placeholder="Escribe un mensaje personal para este cliente..." disabled></textarea>
+              <button class="btn btn-lime" id="commsSendBtn" onclick="sendComms()" disabled>Enviar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pClientes" class="screen">
+    <h1>Clientes</h1>
+    <div style="max-width:640px;">
+      <span class="card-label">Alta de nuevo cliente</span>
+      <div class="add-client-box">
+        <input type="text" id="nuevoClienteNombre" placeholder="Nombre del cliente">
+        <button class="btn" onclick="crearCliente()">Crear</button>
+      </div>
+      <div id="pinRevealBox"></div>
+      <div id="listaClientesCompleta"></div>
+    </div>
+  </section>
+
+<section id="pColumna" class="screen">
+<h1>COLUMNA</h1>
+<div class="col-layout">
+<div><span class="col-lbl">Clientes del protocolo</span><div class="col-lista" id="colLista"><div class="col-vacio">Cargando…</div></div></div>
+<div id="colDetalle"><div class="col-vacio">Elige un cliente de la lista.<br><br>Para añadir a alguien al protocolo, asígnale el día <b style="color:#b9ff00">COLUMNA</b> en Rutinas.</div></div>
+</div>
+</section>
+</main>
+
+<script>
+  const AVATARES = ['💪','🔥','⚡','🏆','🥊','🏋️','🤸','🧗','🏃','🚴','🥋','⭐'];
+  const COLORES = ['#ff2b16','#b9ff00','#ffb800','#00c8ff','#ff8a00','#b14eff'];
+  const TEMAS = [
+    { id: 'clasico', nombre: 'Clásico', c1: '#0a0a0a', c2: '#ff2b16' },
+    { id: 'neon', nombre: 'Neón Oscuro', c1: '#0a0a0a', c2: '#b9ff00' },
+    { id: 'minimal', nombre: 'Minimal Claro', c1: '#f4f4f2', c2: '#111111' },
+    { id: 'deportivo', nombre: 'Deportivo Bold', c1: '#0a0a0a', c2: '#00c8ff' },
+    { id: 'voleibol_astillero', nombre: 'Voleibol Astillero', c1: '#0d0d0d', c2: '#f5b700' }
+  ];
+
+  let STATE = { clients: [], biblio: [], objetivos: {} };
+  let mainChart = null;
+  let clienteIntelActual = null;
+  let ultimoSesionIdCliente = '';
+  let fbTipoActual = 'FEEDBACK';
+  let comparativaGrupoAdh = null;
+
+  async function api(path, opts) {
+    const res = await fetch('/api' + path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  window.onload = async () => {
+    try {
+      STATE = await api('/estado-inicial');
+      initSelectors();
+      renderLib();
+      renderListaClientes();
+      initDraggables();
+      initVideoPreview();
+      cargarHoy();
+      api('/feed-social').then(renderSocialFeed);
+      api('/tablon').then(renderTablon);
+      cargarResumenComms();
+    } catch (e) {
+      toast('Error cargando el panel: ' + e.message, true);
+    }
+  };
+
+  function toast(msg, isError) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.className = 'toast visible' + (isError ? ' error' : '');
+    setTimeout(() => t.classList.remove('visible'), 3500);
+  }
+
+  function initSelectors() {
+    const opt = '<option value="TODOS">Todos los clientes</option>' + STATE.clients.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('');
+    ['intelFilter', 'archFilter'].forEach(id => document.getElementById(id).innerHTML = opt);
+    document.getElementById('histFilter').innerHTML = '<option value="">Elige un cliente</option>' + STATE.clients.map(c => `<option value="${c.nombre}">${c.nombre}</option>`).join('');
+    const patrones = [...new Set(STATE.biblio.map(e => e.patron).filter(Boolean))];
+    document.getElementById('libPatron').innerHTML = '<option value="">Todos los patrones</option>' + patrones.map(p => `<option value="${p}">${p}</option>`).join('');
+  }
+
+  function tab(id, el) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    if (id === 'pHoy') cargarHoy();
+  }
+
+  // ============ HOY ============
+  async function cargarHoy() {
+    document.getElementById('priorityList').innerHTML = '<div class="empty">Analizando clientes…</div>';
+    document.getElementById('feedList').innerHTML = '';
+    try {
+      const res = await api('/hoy');
+      document.getElementById('numCritico').innerText = res.resumen.critico;
+      document.getElementById('numRevisar').innerText = res.resumen.revisar;
+      document.getElementById('numOptimo').innerText = res.resumen.optimo;
+
+      const badge = document.getElementById('badgeCriticos');
+      if (res.resumen.critico > 0) { badge.style.display = 'inline-block'; badge.innerText = res.resumen.critico; }
+      else badge.style.display = 'none';
+
+      const totalAdh = res.cola.reduce((a, c) => a + c.adherencia, 0);
+      comparativaGrupoAdh = res.cola.length ? Math.round(totalAdh / res.cola.length) : null;
+
+      const iconos = { CRITICO: '●', REVISAR: '●', OPTIMO: '●' };
+      const colores = { CRITICO: 'var(--accent)', REVISAR: 'var(--amber)', OPTIMO: 'var(--lime)' };
+
+      document.getElementById('priorityList').innerHTML = res.cola.length ? res.cola.map(c => `
+        <div class="p-card ${c.riesgo}${c.atendido ? ' atendido' : ''}" onclick="irAInteligencia('${c.cliente.replace(/'/g, "\\'")}')">
+          <div class="p-top">
+            <div class="p-name"><span style="color:${colores[c.riesgo]}">●</span> ${c.cliente}</div>
+            <div class="p-meta"><div class="p-adh">${c.adherencia}%</div><div>${c.diasSinEntrenar === null ? 'SIN DATOS' : c.diasSinEntrenar + ' DÍAS'} · RPE ${c.rpeReciente}</div></div>
+          </div>
+          <div class="p-motivo">${c.motivo}</div>
+          <div class="p-consejo"><b>Consejo:</b> ${c.consejo}</div>
+          <div class="p-actions" onclick="event.stopPropagation()">
+            <button class="btn btn-small btn-lime" onclick="irAEnviarSugerencia('${c.cliente.replace(/'/g, "\\'")}', '${(c.mensajeSugerido || '').replace(/'/g, "\\'")}')">Enviar sugerencia</button>
+            <button class="btn btn-small btn-ghost"${c.atendido ? ' disabled' : ''} onclick="marcarHoyAtendidoUI('${c.cliente.replace(/'/g, "\\'")}', this)">${c.atendido ? '✓ Atendido' : 'Marcar como atendido'}</button>
+          </div>
+        </div>`).join('') : '<div class="empty">No hay clientes activos todavía</div>';
+
+      document.getElementById('feedList').innerHTML = res.feed.length ? res.feed.map(f => `
+        <div class="feed-card">
+          <div><span class="badge badge-${f.tipo}">${f.tipo}</span><span style="color:var(--muted); font-size:0.66rem; font-weight:800;">${f.cliente.toUpperCase()}</span>
+          <div style="font-weight:700; margin-top:6px; font-size:0.88rem;">${f.desc}</div></div>
+          <div style="text-align:right; font-size:0.68rem; color:var(--muted);">${f.fecha}</div>
+        </div>`).join('') : '<div class="empty">Sin actividad todavía</div>';
+    DIARIOS_TOTAL_NUEVOS = res.diariosNuevos || 0; pintarDiarios(res.diarios || []);
+    } catch (e) { toast('No se pudo cargar Hoy', true); }
+  }
+
+  let DIARIOS = [], DIARIOS_TOTAL_NUEVOS = 0;
+  const diaLegible = v => (!v || /^\d{4}-\d{2}-\d{2}T/.test(String(v))) ? '' : String(v);
+  function fechaDiario(f) { const d = new Date(f); if (isNaN(d.getTime())) return String(f || ''); return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
+  function pintarDiarios(lista) {
+    DIARIOS = lista || [];
+    const nuevos = Math.max(DIARIOS.filter(d => !d.leido).length, DIARIOS_TOTAL_NUEVOS);
+    const cnt = document.getElementById('diarioNuevos');
+    cnt.style.display = nuevos ? 'inline-block' : 'none'; cnt.innerText = nuevos + (nuevos === 1 ? ' nuevo' : ' nuevos');
+    document.getElementById('diarioTodo').style.display = nuevos ? 'inline-block' : 'none';
+    const tag = (k, v) => (v === null || v === undefined || v === '' || v === 0 || v === '0') ? '' : '<span class="d-tag">' + k + ' ' + escH(String(v)) + '</span>';
+    document.getElementById('diarioList').innerHTML = DIARIOS.length ? DIARIOS.map((d, i) => `
+      <div class="d-card${d.leido ? ' leido' : ''}" onclick="abrirDiario(${i})" title="${d.leido ? '' : 'Toca para marcar como leído'}">
+        <div class="d-top"><div class="d-name">${escH(String(d.atleta || ''))}${d.leido ? '' : '<span class="d-new">● NUEVO</span>'}</div><div class="d-meta">${escH(fechaDiario(d.fecha))}${diaLegible(d.dia) ? ' · ' + escH(diaLegible(d.dia)) : ''}</div></div>
+        <div class="d-txt">${escH(String(d.texto || ''))}</div>
+        <div class="d-tags">${tag('RPE', d.rpe)}${tag('Energía', d.energia)}${tag('Fatiga', d.fatiga)}${tag('Dolor', d.dolor)}${tag('Motivación', d.motivacion)}</div>
+      </div>`).join('') : '<div class="empty">Aún no hay entradas en los diarios</div>';
+  }
+  async function marcarDiarios(claves) {
+    if (!claves.length) return;
+    try { await api('/hoy/diarios-leidos', { method: 'POST', body: JSON.stringify({ claves }) }); }
+    catch (e) { toast('No se pudo marcar como leído', true); return; }
+    DIARIOS.forEach(d => { if (claves.indexOf(d.clave) !== -1 && !d.leido) { d.leido = true; DIARIOS_TOTAL_NUEVOS = Math.max(0, DIARIOS_TOTAL_NUEVOS - 1); } });
+    pintarDiarios(DIARIOS);
+  }
+  function marcarDiariosUI() { marcarDiarios(DIARIOS.filter(d => !d.leido).map(d => d.clave)); }
+  function abrirDiario(i) { const d = DIARIOS[i]; if (d && !d.leido) marcarDiarios([d.clave]); }
+
+  function irAInteligencia(nombre) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('pInteligencia').classList.add('active');
+    document.querySelector('[data-tab="pInteligencia"]').classList.add('active');
+    document.getElementById('intelFilter').value = nombre;
+    loadIntel(nombre);
+  }
+
+  async function irAEnviarSugerencia(nombre, mensaje) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('pAltavoz').classList.add('active');
+    document.querySelector('[data-tab="pAltavoz"]').classList.add('active');
+    document.querySelectorAll('.altavoz-subscreen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.altavoz-subtab').forEach(n => n.classList.remove('active'));
+    document.getElementById('subComms').classList.add('active');
+    document.querySelector('[data-sub="subComms"]').classList.add('active');
+    await cargarResumenComms();
+    await abrirHiloComms(nombre);
+    const input = document.getElementById('commsInput');
+    input.value = mensaje || '';
+    input.focus();
+  }
+
+  async function marcarHoyAtendidoUI(nombre, btn) {
+    btn.disabled = true;
+    const textoOriginal = btn.innerText;
+    btn.innerText = 'Guardando…';
+    try {
+      await api('/hoy/marcar', { method: 'POST', body: JSON.stringify({ atleta: nombre }) });
+      const card = btn.closest('.p-card');
+      if (card) card.classList.add('atendido');
+      btn.innerText = '✓ Atendido';
+    } catch (e) {
+      btn.disabled = false;
+      btn.innerText = textoOriginal;
+      toast('No se pudo marcar como atendido', true);
+    }
+  }
+
+  // ============ INTELIGENCIA ============
+  async function loadIntel(nombre) {
+    clienteIntelActual = nombre;
+    document.getElementById('intelGrid').style.display = 'grid';
+    document.getElementById('objetivoPanel').style.display = nombre === 'TODOS' ? 'none' : 'block';
+    document.getElementById('feedbackPanel').style.display = nombre === 'TODOS' ? 'none' : 'block';
+
+    try {
+      const res = await api('/inteligencia?cliente=' + encodeURIComponent(nombre));
+      if (res.empty) { toast('Datos insuficientes para análisis', true); return; }
+
+      document.getElementById('vAdh').innerText = res.adherencia + '%';
+      document.getElementById('vRpe').innerText = res.rpe;
+      document.getElementById('vPrs').innerText = res.prs;
+      document.getElementById('vHistSub').innerText = res.historial ? (res.historial.series + ' series desde ' + (res.historial.desde || '—')) : '';
+      document.getElementById('vVerHist').style.display = nombre === 'TODOS' ? 'none' : 'inline';
+
+      document.getElementById('vDiario').innerHTML = (res.diario || []).map(d => {
+        ultimoSesionIdCliente = d.sesionId || ultimoSesionIdCliente;
+        return `<p><b>${d.fecha}:</b> ${d.texto}</p>`;
+      }).join('') || '<p style="color:#555;">Sin notas registradas.</p>';
+
+      document.getElementById('vCheckin').innerHTML = res.checkin
+        ? `ENERGÍA ${res.checkin.energia} · FATIGA ${res.checkin.fatiga}<br>DOLOR ${res.checkin.dolor} · MOTIVACIÓN ${res.checkin.motivacion}`
+        : 'Sin check-ins aún';
+
+      document.getElementById('objetivoActualTexto').innerHTML = res.objetivo
+        ? `${res.objetivo.objetivo}${res.objetivo.fechaObjetivo ? ' <span style="color:var(--muted); font-size:0.7rem;">· hasta ' + res.objetivo.fechaObjetivo + '</span>' : ''}`
+        : '<span style="color:var(--muted); font-weight:600;">Sin objetivo fijado todavía</span>';
+
+      if (nombre !== 'TODOS') {
+        document.getElementById('vValor').innerText = res.valorPercibido ?? '--';
+        document.getElementById('vValorBar').style.width = (res.valorPercibido || 0) + '%';
+        document.getElementById('vRacha').innerText = res.racha ?? 0;
+        document.getElementById('vRachaSub').innerText = (res.racha === 1 ? 'semana seguida' : 'semanas seguidas');
+
+        if (comparativaGrupoAdh !== null) {
+          const diff = res.adherencia - comparativaGrupoAdh;
+          const el = document.getElementById('vComparativa');
+          el.innerText = (diff >= 0 ? '+' : '') + diff + ' pts';
+          el.style.color = diff >= 0 ? 'var(--lime)' : 'var(--accent)';
+        }
+        document.getElementById('vHito').innerText = res.proximoHito ? ('Faltan ' + res.proximoHito.faltan) : '—';
+        document.getElementById('vComercial').innerHTML = (res.sugerencias || []).map(s => `<li>${s}</li>`).join('');
+        document.getElementById('vCargaProgresiva').innerHTML = (res.cargaProgresiva && res.cargaProgresiva.length)
+          ? res.cargaProgresiva.map(c => `
+            <div class="carga-item">
+              <span class="carga-badge carga-${c.recomendacion}">${c.recomendacion}</span>
+              <div class="carga-ejercicio">${c.ejercicio}</div>
+              <div class="carga-detalle">${c.sugerencia}</div>
+              <div class="carga-meta">Último: ${c.ultimoPeso}kg × ${c.ultimoReps} · RPE ${c.ultimoRpe}</div>
+            </div>`).join('')
+          : '<div class="empty" style="padding:20px;">Aún no hay suficiente histórico por ejercicio.</div>';
+      } else {
+        document.getElementById('vCargaProgresiva').innerHTML = '';
+      }
+      renderChart(res.stats || []);
+    } catch (e) { toast('Error al cargar inteligencia', true); }
+  }
+
+  async function guardarObjetivo() {
+    if (!clienteIntelActual || clienteIntelActual === 'TODOS') return;
+    const obj = document.getElementById('objInput').value.trim();
+    const fecha = document.getElementById('objFecha').value.trim();
+    if (!obj) { toast('Escribe el objetivo primero', true); return; }
+    try {
+      const res = await api('/objetivo', { method: 'POST', body: JSON.stringify({ atleta: clienteIntelActual, objetivo: obj, fechaObjetivo: fecha }) });
+      if (res.success) { toast('Objetivo fijado'); document.getElementById('objInput').value = ''; document.getElementById('objFecha').value = ''; loadIntel(clienteIntelActual); }
+      else toast(res.error || 'Error al guardar', true);
+    } catch (e) { toast('Error al guardar', true); }
+  }
+
+  function setFbTipo(tipo) {
+    fbTipoActual = tipo;
+    document.getElementById('fbTipoFeedback').classList.toggle('active', tipo === 'FEEDBACK');
+    document.getElementById('fbTipoReconocimiento').classList.toggle('active', tipo === 'RECONOCIMIENTO');
+  }
+
+  async function enviarFeedback() {
+    if (!clienteIntelActual || clienteIntelActual === 'TODOS') return;
+    const msg = document.getElementById('fbMensaje').value.trim();
+    if (!msg) { toast('Escribe el mensaje primero', true); return; }
+    try {
+      const res = await api('/feedback', { method: 'POST', body: JSON.stringify({ atleta: clienteIntelActual, sesionId: ultimoSesionIdCliente, mensaje: msg, tipo: fbTipoActual }) });
+      if (res.success) { toast((fbTipoActual === 'RECONOCIMIENTO' ? 'Reconocimiento' : 'Feedback') + ' enviado'); document.getElementById('fbMensaje').value = ''; }
+      else toast(res.error || 'Error al enviar', true);
+    } catch (e) { toast('Error al enviar', true); }
+  }
+
+  function renderChart(stats) {
+    const ctx = document.getElementById('intelChart').getContext('2d');
+    if (mainChart) mainChart.destroy();
+    mainChart = new Chart(ctx, {
+      type: 'line',
+      data: { labels: stats.map(s => s.fecha || ''), datasets: [{ label: 'Volumen (kg)', data: stats.map(s => s.vol), borderColor: '#b9ff00', backgroundColor: '#b9ff00', borderWidth: 2, tension: 0.3, pointRadius: stats.length > 40 ? 0 : 3, pointHoverRadius: 5 }] },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + c.parsed.y.toLocaleString('es-ES') + ' kg' } } }, scales: { x: { grid: { display: false }, ticks: { color: '#a7aeb4', maxTicksLimit: 8, maxRotation: 0 } }, y: { grid: { color: '#3f464c' }, ticks: { color: '#a7aeb4' }, title: { display: true, text: 'kg', color: '#a7aeb4' } } } }
+    });
+  }
+
+  // ============ ARQUITECTURA ============
+  let HIST_EJ = {}, HIST_CLI = '';
+  function nrmJ(s) { return (s || '').toString().trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function escH(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  async function cargarHistEj(cli) {
+    if (!cli || cli === 'TODOS') { HIST_EJ = {}; HIST_CLI = ''; return; }
+    if (HIST_CLI === cli) return;
+    try { const r = await api('/historial/ejercicios?cliente=' + encodeURIComponent(cli)); HIST_EJ = (r && r.ejercicios) || {}; HIST_CLI = cli; }
+    catch (e) { HIST_EJ = {}; }
+  }
+  function sparkline(vals, w, h) {
+    vals = (vals || []).filter(v => v > 0);
+    if (vals.length < 2) return '';
+    w = w || 70; h = h || 18;
+    const mn = Math.min(...vals), mx = Math.max(...vals), rg = (mx - mn) || 1;
+    const pts = vals.map((v, i) => (i * (w - 4) / (vals.length - 1) + 2).toFixed(1) + ',' + (h - 2 - (v - mn) * (h - 4) / rg).toFixed(1)).join(' ');
+    const last = pts.split(' ').pop().split(',');
+    return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#b9ff00" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.2" fill="#b9ff00"/></svg>`;
+  }
+  function histHtml(nombre) {
+    const h = HIST_EJ[nrmJ(nombre)];
+    if (!HIST_CLI) return '';
+    if (!h) return '<div class="wi-hist vacio">Sin registros previos de este ejercicio.</div>';
+    const u = h.ultima, m = h.mejor;
+    const esPR = u.peso && u.peso >= m.peso;
+    return `<div class="wi-hist" title="${escH(u.detalle)}">
+      <span><span class="h-lbl">Última · ${escH(u.fecha)}</span> <b>${u.peso ? u.peso + ' kg' : '—'} × ${escH(u.reps || '—')}</b>${u.rpe ? ' · RPE ' + u.rpe : ''}</span>
+      <span><span class="h-lbl">Mejor</span> <b class="${esPR ? 'h-pr' : ''}">${m.peso ? m.peso + ' kg' : '—'} × ${escH(m.reps || '—')}</b>${esPR ? ' 🏆' : ''}</span>
+      <span><span class="h-lbl">Sesiones</span> <b>${h.sesiones}</b></span>
+      ${sparkline(h.evolucion.map(e => e.peso))}
+    </div>`;
+  }
+
+  async function updateDias(cli) {
+    if (cli === 'TODOS') return;
+    cargarHistEj(cli).then(() => document.querySelectorAll('#archWorkspace .workout-item').forEach(pintarHist));
+    const dias = await api('/dias?cliente=' + encodeURIComponent(cli));
+    const sel = document.getElementById('archDia');
+    sel.innerHTML = dias.map(d => `<option value="${d}">${d}</option>`).join('') + `<option value="NUEVO_DIA">+ Añadir día...</option>`;
+    loadRoutine();
+  }
+
+  function pintarHist(el) {
+    const prev = el.querySelector('.wi-hist'); if (prev) prev.remove();
+    const p = el.querySelector('.wi-params'); if (!p) return;
+    const html = histHtml(el.dataset.nombre); if (!html) return;
+    const nomEl = p.querySelector('.wi-nombre');
+    nomEl.insertAdjacentHTML('afterend', html);
+  }
+
+  async function loadRoutine() {
+    const cli = document.getElementById('archFilter').value;
+    const dia = document.getElementById('archDia').value;
+    if (!cli || cli === 'TODOS' || !dia) return;
+    await cargarHistEj(cli);
+
+    if (dia === "NUEVO_DIA") {
+      const n = prompt("Nombre del nuevo día:");
+      if (n) {
+        const opt = document.createElement("option"); opt.text = opt.value = n.toUpperCase();
+        const sel = document.getElementById('archDia');
+        sel.add(opt, sel.options.length - 1);
+        sel.value = n.toUpperCase();
+        document.getElementById('archWorkspace').innerHTML = '';
+      }
+      return;
+    }
+
+    const ws = document.getElementById('archWorkspace');
+    ws.innerHTML = '<div style="color:var(--accent); padding:20px; font-weight:800;">Sincronizando...</div>';
+    const res = await api('/rutina?cliente=' + encodeURIComponent(cli) + '&dia=' + encodeURIComponent(dia));
+    ws.innerHTML = '';
+    if (res && res.length > 0) {
+      res.forEach(ej => {
+        const div = document.createElement('div');
+        div.dataset.nombre = ej.nombre; div.dataset.video = ej.video || ''; div.dataset.thumb = ej.thumb || '';
+        buildCard(div);
+        div.querySelector('.wi-bloque').value = ej.bloque;
+        div.querySelector('.wi-s').value = ej.series;
+        div.querySelector('.wi-r').value = ej.reps;
+        div.querySelector('.wi-d').value = ej.descanso;
+        div.querySelector('.wi-notas').value = ej.notas;
+        div.querySelector('.wi-video').value = ej.video || '';
+        ws.appendChild(div);
+      });
+    } else {
+      ws.innerHTML = '<div style="color:var(--muted); padding:20px; font-weight:600;">Día vacío. Arrastra ejercicios de la biblioteca para empezar.</div>';
+    }
+  }
+
+  async function duplicarDiaUI() {
+    const cli = document.getElementById('archFilter').value;
+    const diaOrigen = document.getElementById('archDia').value;
+    if (!cli || cli === 'TODOS' || !diaOrigen || diaOrigen === 'NUEVO_DIA') { toast('Selecciona cliente y día de origen', true); return; }
+    const destino = prompt('¿A qué día quieres copiar "' + diaOrigen + '"?');
+    if (!destino) return;
+    const res = await api('/rutina/duplicar', { method: 'POST', body: JSON.stringify({ atleta: cli, diaOrigen, diaDestino: destino.toUpperCase() }) });
+    if (res.success) { toast('Día duplicado'); updateDias(cli); } else toast(res.error || 'Error', true);
+  }
+
+  async function eliminarDiaUI() {
+    const cli = document.getElementById('archFilter').value;
+    const dia = document.getElementById('archDia').value;
+    if (!cli || cli === 'TODOS' || !dia || dia === 'NUEVO_DIA') { toast('Selecciona cliente y día', true); return; }
+    if (!confirm('¿Borrar el día "' + dia + '" de ' + cli + '?')) return;
+    const res = await api('/rutina/eliminar', { method: 'POST', body: JSON.stringify({ atleta: cli, dia }) });
+    if (res.success) { toast('Día borrado'); updateDias(cli); } else toast(res.error || 'Error', true);
+  }
+
+  function renderLib() {
+    document.getElementById('libItems').innerHTML = STATE.biblio.map(e => `
+      <div class="ej-card" data-nombre="${e.nombre}" data-video="${e.video || ''}" data-thumb="${e.thumb || ''}" data-patron="${e.patron || ''}">
+        ${e.thumb ? `<img class="ej-thumb" src="${e.thumb}">` : `<div class="ej-thumb-fallback">🏋️</div>`}
+        <div><div>${e.nombre}</div><div class="ej-tag">${e.patron || ''}${e.musculo ? ' · ' + e.musculo : ''}</div></div>
+      </div>`).join('');
+  }
+
+  function filterLib() {
+    const q = (document.getElementById('libSearch').value || '').toLowerCase();
+    const patron = document.getElementById('libPatron').value;
+    document.querySelectorAll('#libItems .ej-card').forEach(el => {
+      el.style.display = (el.dataset.nombre.toLowerCase().includes(q) && (!patron || el.dataset.patron === patron)) ? 'flex' : 'none';
+    });
+  }
+
+  function initDraggables() {
+    new Sortable(document.getElementById('libItems'), { group: { name: 'arch', pull: 'clone', put: false }, sort: false });
+    new Sortable(document.getElementById('archWorkspace'), { group: 'arch', onAdd: (evt) => buildCard(evt.item) });
+  }
+
+  const BLOQUES = ['CALENTAMIENTO', 'PARTE PRINCIPAL', 'VUELTA A LA CALMA'];
+
+  function buildCard(el) {
+    el.className = 'workout-item';
+    const nom = el.dataset.nombre, thumb = el.dataset.thumb;
+    el.innerHTML = `
+      ${thumb ? `<img class="wi-thumb" src="${thumb}">` : `<div class="wi-thumb-fallback">🏋️</div>`}
+      <div class="wi-params">
+        <div class="wi-nombre">${nom}<span class="wi-remove" onclick="this.closest('.workout-item').remove()">Eliminar</span></div>
+        <select class="field wi-bloque" style="grid-column:span 4; margin-bottom:6px;">${BLOQUES.map(b => `<option value="${b}">${b}</option>`).join('')}</select>
+        <input type="text" placeholder="SERIES" class="wi-s">
+        <input type="text" placeholder="REPS" class="wi-r">
+        <input type="text" placeholder="DESCANSO" class="wi-d">
+        <input type="text" placeholder="—" style="visibility:hidden;">
+        <input type="text" placeholder="NOTAS TÉCNICAS" class="wi-notas">
+        <input type="text" placeholder="URL VÍDEO" class="wi-video" value="${el.dataset.video || ''}">
+      </div>`;
+    pintarHist(el);
+  }
+
+  // ============ HISTORIAL ============
+  let HIST = null, histVista = 'ejercicios', histOrden = { k: 'sesiones', d: -1 };
+  function irAHistorial(nombre) {
+    if (!nombre || nombre === 'TODOS') return;
+    tab('pHistorial', document.querySelector('.nav-item[data-tab="pHistorial"]'));
+    document.getElementById('histFilter').value = nombre;
+    loadHistorial(nombre);
+  }
+  async function loadHistorial(nombre) {
+    const box = document.getElementById('histContenido');
+    if (!nombre) { box.innerHTML = '<div class="empty" style="margin-top:18px;">Elige un cliente para ver todo lo que ha registrado.</div>'; return; }
+    box.innerHTML = '<div class="empty" style="margin-top:18px;">Cargando historial…</div>';
+    try {
+      HIST = await api('/historial?cliente=' + encodeURIComponent(nombre));
+      if (!HIST.success) throw new Error(HIST.error);
+      renderHistorial();
+    } catch (e) { box.innerHTML = '<div class="empty" style="margin-top:18px;">No se pudo cargar el historial.</div>'; }
+  }
+  function setHistVista(v) { histVista = v; renderHistorial(); }
+  function ordenarHist(k) { histOrden = { k, d: histOrden.k === k ? -histOrden.d : -1 }; renderHistorial(); }
+  function renderHistorial() {
+    const box = document.getElementById('histContenido');
+    const r = HIST.resumen;
+    if (!r.sesiones) { box.innerHTML = '<div class="empty" style="margin-top:18px;">Este cliente todavía no ha registrado ninguna sesión.</div>'; return; }
+    const q = nrmJ((document.getElementById('histBuscar') || {}).value || '');
+    let html = `<div class="hist-resumen">
+      <div class="card"><span class="card-label">Sesiones</span><div class="card-value">${r.sesiones}</div></div>
+      <div class="card"><span class="card-label">Series</span><div class="card-value">${r.series}</div></div>
+      <div class="card"><span class="card-label">Ejercicios</span><div class="card-value">${r.ejercicios}</div></div>
+      <div class="card"><span class="card-label">Volumen total</span><div class="card-value">${(r.volumenTotal / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} t</div></div>
+      <div class="card"><span class="card-label">Periodo</span><div class="card-value" style="font-size:1rem;">${escH(r.desde)} → ${escH(r.hasta)}</div></div>
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+      <div class="hist-tabs"><div class="hist-tab ${histVista === 'ejercicios' ? 'active' : ''}" onclick="setHistVista('ejercicios')">Por ejercicio</div><div class="hist-tab ${histVista === 'sesiones' ? 'active' : ''}" onclick="setHistVista('sesiones')">Por sesión</div></div>
+      <input id="histBuscar" class="hist-buscar" placeholder="Buscar ejercicio…" value="${escH(q)}" oninput="renderHistorialLista()">
+    </div>
+    <div id="histLista"></div>`;
+    box.innerHTML = html;
+    renderHistorialLista();
+  }
+  function renderHistorialLista() {
+    const q = nrmJ(document.getElementById('histBuscar').value);
+    const cont = document.getElementById('histLista');
+    if (histVista === 'ejercicios') {
+      const val = (e, k) => k === 'ejercicio' ? nrmJ(e.ejercicio) : k === 'ultima' ? e.ultima.peso : k === 'mejor' ? e.mejor.peso : k === 'e1rm' ? e.mejorE1rm : k === 'progreso' ? (e.progreso ?? -999) : e.sesiones;
+      const lista = HIST.ejercicios.filter(e => !q || nrmJ(e.ejercicio).includes(q)).sort((a, b) => { const x = val(a, histOrden.k), y = val(b, histOrden.k); return (x > y ? 1 : x < y ? -1 : 0) * histOrden.d; });
+      const th = (k, t) => `<th onclick="ordenarHist('${k}')">${t}${histOrden.k === k ? (histOrden.d > 0 ? ' ▲' : ' ▼') : ''}</th>`;
+      cont.innerHTML = lista.length ? `<div class="hist-tabla-wrap"><table class="hist-tabla"><thead><tr>${th('ejercicio', 'Ejercicio')}${th('sesiones', 'Sesiones')}${th('ultima', 'Última vez')}${th('mejor', 'Mejor marca')}${th('e1rm', '1RM estimado')}${th('progreso', 'Progreso')}<th>Evolución</th></tr></thead><tbody>${lista.map(e => `<tr>
+        <td><b>${escH(e.ejercicio)}</b></td>
+        <td class="num">${e.sesiones}</td>
+        <td class="num">${e.ultima.peso ? e.ultima.peso + ' kg' : '—'} × ${escH(e.ultima.reps || '—')}${e.ultima.rpe ? ' · RPE ' + e.ultima.rpe : ''}<div style="color:var(--muted); font-size:0.72rem;">${escH(e.ultima.fecha)}</div></td>
+        <td class="num">${e.mejor.peso ? e.mejor.peso + ' kg' : '—'} × ${escH(e.mejor.reps || '—')}<div style="color:var(--muted); font-size:0.72rem;">${escH(e.mejor.fecha)}</div></td>
+        <td class="num">${e.mejorE1rm ? e.mejorE1rm + ' kg' : '—'}</td>
+        <td class="num ${e.progreso > 0 ? 'up' : e.progreso < 0 ? 'down' : ''}">${e.progreso === null ? '—' : (e.progreso > 0 ? '+' : '') + e.progreso + '%'}</td>
+        <td>${sparkline(e.evolucion.map(x => x.peso), 90, 22)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Ningún ejercicio coincide con la búsqueda.</div>';
+    } else {
+      const lista = HIST.sesiones.map(s => q ? Object.assign({}, s, { ejercicios: s.ejercicios.filter(e => nrmJ(e.ejercicio).includes(q)) }) : s).filter(s => s.ejercicios.length);
+      cont.innerHTML = lista.length ? lista.map((s, i) => `<div class="hist-ses ${i === 0 && !q ? 'open' : ''} ${q ? 'open' : ''}">
+        <div class="hist-ses-h" onclick="this.parentElement.classList.toggle('open')"><div><div class="f">${escH(s.fecha)} · ${escH(s.dia)}</div></div><div class="m">${s.ejercicios.length} ejercicios · ${s.series} series · ${s.volumen.toLocaleString('es-ES')} kg${s.rpe ? ' · RPE ' + s.rpe : ''}</div></div>
+        <div class="hist-ses-b">${s.ejercicios.map(e => `<div class="hist-ej"><div class="hist-ej-n">${escH(e.ejercicio)}</div><div class="hist-sets">${e.sets.map(x => `<span class="hist-set">${x.peso ? x.peso + ' kg' : '—'} × ${escH(x.reps || '—')}${x.rpe ? ' @' + x.rpe : ''}</span>`).join('')}</div>${e.sets.filter(x => x.obs).map(x => `<div class="hist-obs">“${escH(x.obs)}”</div>`).join('')}</div>`).join('')}</div>
+      </div>`).join('') : '<div class="empty">Ninguna sesión coincide con la búsqueda.</div>';
+    }
+  }
+
+  async function saveWorkout() {
+    const cli = document.getElementById('archFilter').value, dia = document.getElementById('archDia').value;
+    if (!cli || cli === "TODOS" || !dia) { toast('Selecciona Cliente y Día', true); return; }
+    const ejs = Array.from(document.querySelectorAll('#archWorkspace .workout-item')).map(item => ({
+      bloque: item.querySelector('.wi-bloque').value, nombre: item.dataset.nombre, video: item.querySelector('.wi-video').value,
+      series: item.querySelector('.wi-s').value, reps: item.querySelector('.wi-r').value,
+      descanso: item.querySelector('.wi-d').value, notas: item.querySelector('.wi-notas').value
+    }));
+    const res = await api('/rutina', { method: 'POST', body: JSON.stringify({ atleta: cli, dia, ejercicios: ejs }) });
+    if (res && res.success !== false) toast('Arquitectura desplegada'); else toast((res && res.error) || 'Error al guardar', true);
+  }
+
+  // ============ PREVIEW DE VÍDEO AL PASAR EL CURSOR ============
+  function youtubeId(url) {
+    if (!url) return null;
+    const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([a-zA-Z0-9_-]{6,})/);
+    return m ? m[1] : null;
+  }
+
+  let previewTimer = null;
+  function initVideoPreview() {
+    const preview = document.getElementById('videoPreview');
+
+    function showFor(el) {
+      const video = el.dataset.video;
+      if (!video) return;
+      const yid = youtubeId(video);
+      const esArchivo = /\.(mp4|webm|mov)(\?|$)/i.test(video);
+      if (!yid && !esArchivo) return;
+
+      const rect = el.getBoundingClientRect();
+      let left = rect.right + 12;
+      let top = rect.top;
+      if (left + 240 > window.innerWidth) left = rect.left - 252;
+      if (top + 135 > window.innerHeight) top = window.innerHeight - 145;
+      if (left < 8) left = 8;
+      if (top < 8) top = 8;
+      preview.style.left = left + 'px';
+      preview.style.top = top + 'px';
+
+      preview.innerHTML = yid
+        ? `<iframe src="https://www.youtube.com/embed/${yid}?autoplay=1&mute=1&controls=0&modestbranding=1&loop=1&playlist=${yid}" allow="autoplay; encrypted-media"></iframe>`
+        : `<video src="${video}" autoplay muted loop playsinline></video>`;
+      preview.style.display = 'block';
+    }
+
+    function hide() {
+      preview.style.display = 'none';
+      preview.innerHTML = '';
+    }
+
+    function attach(containerId) {
+      const container = document.getElementById(containerId);
+      container.addEventListener('mouseover', (e) => {
+        const card = e.target.closest('.ej-card, .workout-item');
+        if (!card || !container.contains(card)) return;
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(() => showFor(card), 350);
+      });
+      container.addEventListener('mouseout', (e) => {
+        const card = e.target.closest('.ej-card, .workout-item');
+        if (!card || card.contains(e.relatedTarget)) return;
+        clearTimeout(previewTimer);
+        hide();
+      });
+    }
+
+    attach('libItems');
+    attach('archWorkspace');
+  }
+
+  // ============ ALTAVOZ ============
+  function renderSocialFeed(data) {
+    const posts = (data && data.posts) || [];
+    document.getElementById('socialFeed').innerHTML = posts.length ? posts.slice(0, 12).map(p => `
+      <div class="social-post">${p.image ? `<img src="${p.image}">` : ''}
+        <div><div class="sp-plat">${p.platform}${p.isVideo ? ' · VÍDEO' : ''}</div><div class="sp-text">${(p.text || '').slice(0, 140)}</div><div class="sp-date">${new Date(p.date).toLocaleDateString()}</div></div>
+      </div>`).join('') : '<div class="empty">Sin publicaciones todavía</div>';
+  }
+
+  function renderTablon(items) {
+    document.getElementById('tablonList').innerHTML = (items && items.length) ? items.map(p => `
+      <div class="tablon-item ${p.fijado ? 'fijado' : ''}">
+        <span class="ti-pin" onclick="togglePin(${p.id}, ${!p.fijado})">${p.fijado ? '★ Fijado' : '☆ Fijar'}</span>
+        <div class="ti-titulo">${p.titulo}</div><div class="ti-resumen">${p.resumen}</div>
+        <div class="ti-meta">${new Date(p.fecha).toLocaleDateString()}</div>
+      </div>`).join('') : '<div class="empty">Sin comunicados todavía</div>';
+  }
+
+  async function togglePin(id, fijado) {
+    await api('/tablon/pin', { method: 'POST', body: JSON.stringify({ id, fijado }) });
+    api('/tablon').then(renderTablon);
+  }
+
+  async function sendBroadcast() {
+    const obj = { tit: document.getElementById('anTit').value, res: document.getElementById('anRes').value, url: document.getElementById('anUrl').value, btn: document.getElementById('anBtn').value, fijado: document.getElementById('anFijado').checked };
+    if (!obj.tit || !obj.res) { toast('Escribe título y mensaje', true); return; }
+    await api('/tablon', { method: 'POST', body: JSON.stringify(obj) });
+    toast('Comunicado publicado');
+    ['anTit', 'anRes', 'anUrl', 'anBtn'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('anFijado').checked = false;
+    api('/tablon').then(renderTablon);
+  }
+
+  // ============ COMUNICACIONES PERSONALIZADAS ============
+  let commsActivo = null;
+
+  function altavozSub(id, el) {
+    document.querySelectorAll('.altavoz-subscreen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.altavoz-subtab').forEach(n => n.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    if (id === 'subComms') cargarResumenComms();
+  }
+
+  async function cargarResumenComms() {
+    const resumen = await api('/comunicaciones/resumen');
+    const totalSinLeer = resumen.reduce((s, r) => s + (r.sinLeer || 0), 0);
+    const badge = document.getElementById('badgeComms');
+    badge.style.display = totalSinLeer > 0 ? 'flex' : 'none';
+    badge.innerText = totalSinLeer;
+
+    const nombres = new Set(resumen.map(r => r.atleta));
+    (STATE.clients || []).forEach(c => { if (!nombres.has(c.nombre)) resumen.push({ atleta: c.nombre, ultimoMensaje: '', ultimaFecha: null, sinLeer: 0 }); });
+    resumen.sort((a, b) => (b.sinLeer - a.sinLeer) || (new Date(b.ultimaFecha || 0) - new Date(a.ultimaFecha || 0)));
+
+    document.getElementById('commsClientList').innerHTML = resumen.map(r => `
+      <div class="comms-client ${commsActivo === r.atleta ? 'active' : ''}" onclick="abrirHiloComms('${r.atleta.replace(/'/g, "\\'")}')">
+        <div style="flex:1; min-width:0;">
+          <span class="comms-client-nombre">${r.atleta}</span>
+          <span class="comms-client-preview">${r.ultimoMensaje ? (r.ultimoRemitente === 'cliente' ? '💬 ' : 'Tú: ') + r.ultimoMensaje : 'Sin mensajes todavía'}</span>
+        </div>
+        ${r.sinLeer ? `<span class="comms-unread">${r.sinLeer}</span>` : ''}
+      </div>`).join('');
+  }
+
+  async function abrirHiloComms(nombre) {
+    commsActivo = nombre;
+    document.getElementById('commsThreadTitle').innerText = nombre;
+    document.getElementById('commsInput').disabled = false;
+    document.getElementById('commsSendBtn').disabled = false;
+    document.querySelectorAll('.comms-client').forEach(el => el.classList.remove('active'));
+    const msgsBox = document.getElementById('commsMsgs');
+    msgsBox.innerHTML = '<div class="empty">Cargando…</div>';
+
+    const [items] = await Promise.all([
+      api('/comunicaciones?cliente=' + encodeURIComponent(nombre)),
+      api('/comunicaciones/leidas', { method: 'POST', body: JSON.stringify({ atleta: nombre }) })
+    ]);
+
+    msgsBox.innerHTML = items.length ? items.map(m => `
+      <div class="comms-bubble ${m.remitente === 'coach' ? 'coach' : 'cliente'}">
+        ${m.mensaje}
+        <div class="cb-meta">${m.remitente === 'coach' ? 'Tú' : nombre} · ${new Date(m.fecha).toLocaleString()}</div>
+      </div>`).join('') : '<div class="empty">Todavía no hay mensajes con este cliente. Escribe el primero abajo.</div>';
+    msgsBox.scrollTop = msgsBox.scrollHeight;
+    cargarResumenComms();
+  }
+
+  async function sendComms() {
+    if (!commsActivo) return;
+    const input = document.getElementById('commsInput');
+    const mensaje = input.value.trim();
+    if (!mensaje) return;
+    input.value = '';
+    await api('/comunicaciones', { method: 'POST', body: JSON.stringify({ atleta: commsActivo, mensaje }) });
+    abrirHiloComms(commsActivo);
+  }
+
+  // ============ CLIENTES ============
+  function renderListaClientes() {
+    document.getElementById('listaClientesCompleta').innerHTML = STATE.clients.map(c => {
+      const p = c.perfil || { avatar: '💪', colorTema: '#ff2b16', apodo: '', frase: '', tema: 'clasico' };
+      return `
+      <div class="cliente-card" id="cc-${cssSafe(c.nombre)}">
+        <div class="cliente-head" onclick="toggleClienteCard('${cssSafe(c.nombre)}')">
+          <div class="cliente-avatar" style="border-color:${p.colorTema};">${p.avatar}</div>
+          <div class="cliente-nombre">${p.apodo || c.nombre}</div>
+          <div class="cliente-estado ${c.estado.indexOf('ACTIVO') !== -1 ? 'ACTIVO' : 'BAJA'}">${c.estado || 'SIN ESTADO'}</div>
+        </div>
+        <div class="cliente-body">
+          <div class="cliente-section">
+            <div class="cliente-section-title">Credenciales y acceso</div>
+            <div class="row-actions">
+              <button class="btn btn-ghost btn-small" onclick="resetPinUI('${jsEscape(c.nombre)}')">Reiniciar PIN</button>
+              <button class="btn btn-ghost btn-small" onclick="cambiarEstadoUI('${jsEscape(c.nombre)}', 'ACTIVO')">Marcar activo</button>
+              <button class="btn btn-ghost btn-small" style="border-color:var(--accent); color:var(--accent);" onclick="cambiarEstadoUI('${jsEscape(c.nombre)}', 'BAJA')">Dar de baja</button>
+            </div>
+          </div>
+          <div class="cliente-section">
+            <div class="cliente-section-title">Personalización de su perfil</div>
+            <div class="avatar-picker" data-selected="${p.avatar}">${AVATARES.map(a => `<div class="avatar-opt ${a === p.avatar ? 'selected' : ''}" onclick="pickAvatar(this, '${a}')">${a}</div>`).join('')}</div>
+            <div class="color-picker" data-selected="${p.colorTema}">${COLORES.map(col => `<div class="color-opt ${col === p.colorTema ? 'selected' : ''}" style="background:${col};" onclick="pickColor(this, '${col}')"></div>`).join('')}</div>
+            <div class="cliente-section-title" style="margin-top:14px;">Tema visual de su app</div>
+            <div class="tema-picker" data-selected="${p.tema || 'clasico'}">${TEMAS.map(t => `
+              <div class="tema-opt ${(p.tema || 'clasico') === t.id ? 'selected' : ''}" onclick="pickTema(this, '${t.id}')">
+                <div class="tema-swatch" style="background:linear-gradient(135deg, ${t.c1} 55%, ${t.c2} 55%);"></div>
+                <span class="tema-label">${t.nombre}</span>
+              </div>`).join('')}</div>
+            <input type="text" placeholder="Apodo (cómo le saluda la app)" id="apodo-${cssSafe(c.nombre)}" value="${p.apodo || ''}">
+            <input type="text" placeholder="Frase motivacional personal" id="frase-${cssSafe(c.nombre)}" value="${p.frase || ''}">
+            <button class="btn btn-small" style="width:auto;" onclick="guardarPerfilUI('${jsEscape(c.nombre)}')">Guardar personalización</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function cssSafe(s) { return s.replace(/[^a-zA-Z0-9]/g, '_'); }
+  function jsEscape(s) { return s.replace(/'/g, "\\'"); }
+  function toggleClienteCard(id) { document.getElementById('cc-' + id).classList.toggle('open'); }
+  function pickAvatar(el, avatar) { el.parentElement.querySelectorAll('.avatar-opt').forEach(o => o.classList.remove('selected')); el.classList.add('selected'); el.parentElement.dataset.selected = avatar; }
+  function pickColor(el, color) { el.parentElement.querySelectorAll('.color-opt').forEach(o => o.classList.remove('selected')); el.classList.add('selected'); el.parentElement.dataset.selected = color; }
+  function pickTema(el, tema) { el.parentElement.querySelectorAll('.tema-opt').forEach(o => o.classList.remove('selected')); el.classList.add('selected'); el.parentElement.dataset.selected = tema; }
+
+  async function guardarPerfilUI(nombre) {
+    const id = cssSafe(nombre);
+    const card = document.getElementById('cc-' + id);
+    const avatar = card.querySelector('.avatar-picker').dataset.selected;
+    const colorTema = card.querySelector('.color-picker').dataset.selected;
+    const tema = card.querySelector('.tema-picker').dataset.selected;
+    const apodo = document.getElementById('apodo-' + id).value.trim();
+    const frase = document.getElementById('frase-' + id).value.trim();
+    const [res] = await Promise.all([
+      api('/clientes/perfil', { method: 'POST', body: JSON.stringify({ nombre, avatar, colorTema, apodo, frase, tema }) }),
+      api('/clientes/tema', { method: 'POST', body: JSON.stringify({ nombre, tema }) })
+    ]);
+    if (res.success) {
+      toast('Personalización guardada');
+      const c = STATE.clients.find(c => c.nombre === nombre);
+      if (c) c.perfil = { avatar, colorTema, apodo, frase, tema };
+      renderListaClientes();
+    } else toast(res.error || 'Error', true);
+  }
+
+  async function resetPinUI(nombre) {
+    if (!confirm('¿Generar un PIN nuevo para ' + nombre + '?')) return;
+    const res = await api('/clientes/pin', { method: 'POST', body: JSON.stringify({ nombre }) });
+    if (res.success) {
+      mostrarPin(nombre, 'PIN NUEVO', res.pinTemporal);
+      toast('PIN nuevo generado: lo tienes arriba');
+    } else toast(res.error || 'Error', true);
+  }
+
+  // Enseña el PIN arriba de la pantalla de Clientes y sube hasta él (con muchos clientes quedaba fuera de la vista).
+  function mostrarPin(nombre, etiqueta, pin) {
+    const caja = document.getElementById('pinRevealBox');
+    const div = document.createElement('div');
+    div.className = 'pin-reveal';
+    div.append('CLIENTE: ' + nombre, document.createElement('br'), etiqueta + ': ' + pin, document.createElement('br'));
+    const nota = document.createElement('span');
+    nota.style.cssText = 'color:var(--muted); font-size:0.7rem;';
+    nota.textContent = 'Comunícaselo ahora — no volverá a mostrarse.';
+    div.append(nota);
+    caja.replaceChildren(div);
+    caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function cambiarEstadoUI(nombre, estado) {
+    const res = await api('/clientes/estado', { method: 'POST', body: JSON.stringify({ nombre, estado }) });
+    if (res.success) {
+      toast(nombre + ' → ' + estado);
+      const c = STATE.clients.find(c => c.nombre === nombre);
+      if (c) c.estado = estado;
+      renderListaClientes();
+    } else toast(res.error || 'Error', true);
+  }
+
+  async function crearCliente() {
+    const nombre = document.getElementById('nuevoClienteNombre').value.trim();
+    if (!nombre) { toast('Escribe un nombre', true); return; }
+    const res = await api('/clientes', { method: 'POST', body: JSON.stringify({ nombre }) });
+    if (res.success) {
+      toast('Cliente creado');
+      document.getElementById('nuevoClienteNombre').value = '';
+      mostrarPin(res.nombre, 'PIN TEMPORAL', res.pinTemporal);
+      STATE.clients.push({ nombre: res.nombre, estado: 'ACTIVO', perfil: { avatar: '💪', colorTema: '#ff2b16', apodo: '', frase: '' } });
+      initSelectors();
+      renderListaClientes();
+    } else toast(res.error || 'Error al crear cliente', true);
+  }
+// ============ COLUMNA ============
+var COL = { clientes: [], actual: null, datos: null, vista: 'eval', borradores: {} };
+var COL_BLOQUES = [
+  { b: 1, t: 'Movimiento y control', obs: 'Autonomía, equilibrio, coordinación, fluidez, rango de movimiento, adaptaciones necesarias, confianza y respuesta sintomática.', pruebas: [
+    [1, 'Marcha', '10–20 metros', 'm'], [2, 'Respiración y control abdominal', '5 ciclos respiratorios', 'ciclos'], [3, 'Cuadrupedia', 'Mantener 10–15 segundos', 's'],
+    [4, 'Rock-back en cuadrupedia', '5 repeticiones', 'reps'], [5, 'Bisagra de cadera sin carga', '5 repeticiones', 'reps'], [6, 'Sentadilla a cajón', '5 repeticiones', 'reps · altura'],
+    [7, 'Subida a escalón bajo', '5 repeticiones por pierna', 'D / I']] },
+  { b: 2, t: 'Capacidad funcional', obs: 'Número de repeticiones, distancia recorrida, calidad de ejecución, esfuerzo percibido, autonomía y respuesta al ejercicio.', pruebas: [
+    [8, 'Sentarse y levantarse', '5 repeticiones', 'tiempo (s)'], [9, 'Sit-to-Stand', '30 segundos', 'reps'], [10, 'Elevaciones de talones', '10 repeticiones', 'reps'],
+    [11, 'Flexiones contra pared', '8 repeticiones', 'reps'], [12, 'Remo con banda elástica', '10 repeticiones', 'reps · banda'], [13, 'Caminata continua', 'Hasta 6 minutos', 'metros · min']] },
+  { b: 3, t: 'Tolerancia a la carga', obs: 'Carga utilizada, distancia o repeticiones, RPE, control del movimiento, confianza, síntomas y recuperación.', gate: true, pruebas: [
+    [14, 'Sentadilla con carga ligera', '5–8 repeticiones', 'kg × reps'], [15, 'Peso muerto desde altura elevada', '5 repeticiones', 'kg × reps'], [16, 'Farmer Carry', '10–20 metros', 'kg × m'],
+    [17, 'Empuje horizontal con resistencia', '6–10 repeticiones', 'carga × reps'], [18, 'Tracción horizontal con resistencia', '6–10 repeticiones', 'carga × reps']] }
+];
+
+(function () {
+  var orig = tab;
+  tab = function (id, el) { orig(id, el); if (id === 'pColumna') colCargar(); };
+})();
+
+function colEsc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function colErr(e) { toast((e && (e.error || e.message)) || 'Error de conexión', true); }
+
+function colTagHtml(c) {
+  var e = c.estado || '';
+  var cls = e === 'EVALUADO' ? 'ev' : (e === 'PENDIENTE EVALUACIÓN' ? 'pe' : 'pq');
+  return '<span class="col-tag ' + cls + '">' + colEsc(e) + '</span>' + (c.alerta ? ' <span class="col-tag al">⚠ Alerta</span>' : '');
+}
+
+function colBadge() {
+  var pend = COL.clientes.filter(function (c) { return c.estado === 'PENDIENTE EVALUACIÓN'; }).length;
+  var b = document.getElementById('badgeColumna');
+  if (b) { b.style.display = pend ? 'inline-block' : 'none'; b.innerText = pend; }
+}
+
+function colCargar() {
+  colCall('clientes', {}).then(function (res) {
+    if (!res || !res.success) return colErr(res);
+    COL.clientes = res.clientes;
+    colBadge();
+    colRenderLista();
+  }).catch(colErr);
+}
+
+function colRenderLista() {
+  var el = document.getElementById('colLista');
+  if (!COL.clientes.length) { el.innerHTML = '<div class="col-vacio">Aún no hay clientes en COLUMNA.<br>Asígnale el día COLUMNA a un cliente en Rutinas.</div>'; return; }
+  el.innerHTML = COL.clientes.map(function (c, i) {
+    return '<div class="col-cli' + (COL.actual === c.nombre ? ' sel' : '') + '" onclick="colAbrir(' + i + ')">' +
+      '<div class="col-cli-n">' + colEsc(c.nombre) + '</div>' +
+      '<div class="col-cli-e">' + colTagHtml(c) + '</div>' +
+      '<div class="col-cli-e">' + (c.cuestionario ? 'Cuestionario ' + colEsc(c.cuestionario) : 'Sin cuestionario') + (c.evaluaciones ? ' · ' + c.evaluaciones + ' eval.' : '') + '</div></div>';
+  }).join('');
+}
+
+function colAbrir(i, vista) {
+  var c = COL.clientes[i];
+  if (COL.actual && COL.vista === 'eval') colGuardarBorrador();
+  COL.actual = c.nombre;
+  COL.vista = vista || (c.cuestionario && !c.evaluaciones ? 'cuest' : 'eval');
+  colRenderLista();
+  document.getElementById('colDetalle').innerHTML = '<div class="col-vacio">Cargando ' + colEsc(c.nombre) + '…</div>';
+  colCall('cliente', { nombre: c.nombre }).then(function (res) {
+    if (!res || !res.success) return colErr(res);
+    COL.datos = res;
+    colRenderDetalle();
+  }).catch(colErr);
+}
+
+function colVista(v) { if (COL.vista === 'eval') colGuardarBorrador(); COL.vista = v; colRenderDetalle(); }
+
+function colRenderDetalle() {
+  var d = COL.datos, q = d.cuestionario;
+  var c = COL.clientes.filter(function (x) { return x.nombre === COL.actual; })[0] || {};
+  var h = '<div class="col-head"><h2>' + colEsc(d.nombre) + '</h2><div>' + colTagHtml(c) + '</div></div>';
+  if (q && q.alerta) h += '<div class="col-alerta">' + colEsc(q.alerta) + '<br><span style="font-weight:400">Ha marcado síntomas de seguridad. Confirma que ha sido valorado por un profesional sanitario antes de evaluar.</span></div>';
+  h += '<div class="col-sub">' +
+    '<div class="' + (COL.vista === 'cuest' ? 'on' : '') + '" onclick="colVista(\'cuest\')">Cuestionario</div>' +
+    '<div class="' + (COL.vista === 'eval' ? 'on' : '') + '" onclick="colVista(\'eval\')">Evaluación inicial</div>' +
+    '<div class="' + (COL.vista === 'hist' ? 'on' : '') + '" onclick="colVista(\'hist\')">Historial (' + d.evaluaciones.length + ')</div></div>';
+  if (COL.vista === 'cuest') h += colCuestHtml(q);
+  else if (COL.vista === 'hist') h += colHistHtml(d.evaluaciones);
+  else h += colFormHtml(q);
+  document.getElementById('colDetalle').innerHTML = h;
+  if (COL.vista === 'eval') colAplicarBorrador();
+}
+
+function colCuestHtml(q) {
+  if (!q) return '<div class="col-vacio">Este cliente todavía no ha enviado el cuestionario inicial.</div>';
+  var sec = { 'Nombre y apellidos': '01 · Información personal', 'Motivo principal para empezar': '02 · Situación actual', 'Zonas de molestia': '03 · Cómo se encuentra',
+    'Caminar (0-10)': '04 · Vida diaria', 'Experiencia en fuerza': '05 · Experiencia con el ejercicio', 'Qué quiere conseguir con COLUMNA': '06 · Objetivos',
+    'Síntomas de seguridad': '07 · Seguridad', 'Información adicional': '08 · Información adicional', 'Firma (nombre)': '09 · Confirmación' };
+  var h = '<span class="col-lbl">Enviado el ' + colEsc(q.fecha) + '</span><div class="col-q">';
+  q.campos.forEach(function (f) {
+    if (sec[f.l]) h += '<div class="sec">' + sec[f.l] + '</div>';
+    var v = f.v, cls = 'v';
+    if (/\(0-10\)/.test(f.l) && v !== '') {
+      var n = parseFloat(v);
+      cls += /dolor/i.test(f.l) ? (n >= 7 ? ' hi' : n >= 4 ? ' md' : '') : (n <= 3 ? ' hi' : n <= 6 ? ' md' : '');
+      v += ' / 10';
+    }
+    if (f.l === 'Síntomas de seguridad' && v && v.indexOf('Ninguno') === -1) cls += ' hi';
+    if (!v) { cls += ' vacio'; v = '—'; }
+    h += '<div class="l">' + colEsc(f.l) + '</div><div class="' + cls + '">' + colEsc(v) + '</div>';
+  });
+  return h + '</div>';
+}
+
+function colOpts(desde, hasta, sel) {
+  var o = '<option value="">—</option>';
+  for (var i = desde; i <= hasta; i++) o += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + i + '</option>';
+  return o;
+}
+
+function colFormHtml(q) {
+  var hoy = new Date(), iso = hoy.getFullYear() + '-' + ('0' + (hoy.getMonth() + 1)).slice(-2) + '-' + ('0' + hoy.getDate()).slice(-2);
+  var h = '';
+  if (!q) h += '<div class="col-alerta amb">Este cliente aún no ha enviado el cuestionario. Puedes registrar la evaluación igualmente.</div>';
+  h += '<p class="col-intro">Sesión presencial · 60–75 min. Sin finalidad diagnóstica: no se buscan síntomas ni el máximo rendimiento. Adapta cada prueba a la situación, experiencia y tolerancia del cliente. Rellena solo lo que hagas.</p>';
+  h += '<div class="col-row3">' +
+    '<div><span class="col-lbl">Fecha</span><input type="date" id="colFecha" value="' + iso + '"></div>' +
+    '<div><span class="col-lbl">Dolor al inicio (0-10)</span><select id="colDolorIni">' + colOpts(0, 10, '') + '</select></div>' +
+    '<div><span class="col-lbl">Dolor al final (0-10)</span><select id="colDolorFin">' + colOpts(0, 10, '') + '</select></div></div>';
+  COL_BLOQUES.forEach(function (B) {
+    h += '<div class="col-bloque"><div class="col-bloque-h"><b>' + B.b + '. ' + colEsc(B.t) + '</b><span>Observa: ' + colEsc(B.obs) + '</span></div>';
+    if (B.gate) h += '<label class="col-gate"><input type="checkbox" id="colGate" onchange="colGate()"><span>Los bloques 1 y 2 se han tolerado bien y no hay contraindicaciones. Solo entonces se realiza este bloque.</span></label>';
+    h += '<div class="col-thead"><div>Nº</div><div>Prueba</div><div>Estado</div><div>Resultado</div><div>Calidad</div><div>RPE</div><div>Síntomas</div><div>Observaciones</div></div>';
+    B.pruebas.forEach(function (p) {
+      h += '<div class="col-test' + (B.gate ? ' g3' : '') + '" data-n="' + p[0] + '" data-b="' + B.b + '" data-nombre="' + colEsc(p[1]) + '" data-prot="' + colEsc(p[2]) + '">' +
+        '<div class="num">' + p[0] + '</div>' +
+        '<div class="nm"><b>' + p[0] + '. ' + colEsc(p[1]) + '</b><span>' + colEsc(p[2]) + '</span></div>' +
+        '<div><span class="m">Estado</span><select class="f-estado"><option value="">—</option><option>Hecha</option><option>Adaptada</option><option>No realizada</option></select></div>' +
+        '<div><span class="m">Resultado</span><input class="f-res" type="text" placeholder="' + colEsc(p[3]) + '"></div>' +
+        '<div><span class="m">Calidad 1-5</span><select class="f-cal" title="Calidad de ejecución 1-5">' + colOpts(1, 5, '') + '</select></div>' +
+        '<div><span class="m">RPE 0-10</span><select class="f-rpe" title="Esfuerzo percibido 0-10">' + colOpts(0, 10, '') + '</select></div>' +
+        '<div><span class="m">Síntomas 0-10</span><select class="f-sin" title="Síntomas 0-10">' + colOpts(0, 10, '') + '</select></div>' +
+        '<div class="nt"><span class="m">Observaciones</span><input class="f-not" type="text" placeholder="Adaptaciones, confianza…"></div></div>';
+    });
+    h += '<div class="col-obs"><span class="col-lbl">Observaciones del bloque ' + B.b + '</span><textarea class="f-bloque" data-b="' + B.b + '" placeholder="' + colEsc(B.obs) + '"></textarea></div></div>';
+  });
+  h += '<div style="margin-top:22px"><span class="col-lbl">Conclusiones · punto de partida</span><textarea id="colConclusiones" placeholder="Posibilidades y limitaciones actuales, y desde dónde empieza su programa…"></textarea></div>';
+  h += '<div class="col-row3" style="margin-top:14px;grid-template-columns:1fr 2fr"><div><span class="col-lbl">Fase asignada</span><input type="text" id="colFase" list="colFases" placeholder="Ej.: FASE 1"><datalist id="colFases"><option value="FASE 1"><option value="FASE 2"><option value="FASE 3"></datalist></div>' +
+    '<div><span class="col-lbl">Próximos pasos</span><input type="text" id="colPasos" placeholder="Ej.: 2 sesiones/semana, reevaluar en 6 semanas"></div></div>';
+  h += '<button class="col-btn" id="colGuardarBtn" onclick="colGuardar()">Guardar evaluación</button>';
+  return h;
+}
+
+function colGate() {
+  var on = document.getElementById('colGate').checked;
+  document.querySelectorAll('#colDetalle .col-test.g3').forEach(function (r) {
+    r.classList.toggle('off', !on);
+    r.querySelectorAll('input,select').forEach(function (x) { x.disabled = !on; });
+  });
+}
+
+function colLeerForm() {
+  var el = document.getElementById('colFecha');
+  if (!el) return null;
+  var pruebas = Array.prototype.map.call(document.querySelectorAll('#colDetalle .col-test'), function (r) {
+    return { n: r.getAttribute('data-n'), bloque: r.getAttribute('data-b'), nombre: r.getAttribute('data-nombre'), protocolo: r.getAttribute('data-prot'),
+      estado: r.querySelector('.f-estado').value, resultado: r.querySelector('.f-res').value, calidad: r.querySelector('.f-cal').value,
+      rpe: r.querySelector('.f-rpe').value, sintomas: r.querySelector('.f-sin').value, notas: r.querySelector('.f-not').value };
+  });
+  var notasBloque = {};
+  document.querySelectorAll('#colDetalle .f-bloque').forEach(function (t) { notasBloque[t.getAttribute('data-b')] = t.value; });
+  var cargaApta = document.getElementById('colGate').checked;
+  if (!cargaApta) pruebas = pruebas.filter(function (p) { return p.bloque !== '3'; });
+  return { fecha: el.value, dolorInicio: document.getElementById('colDolorIni').value, dolorFin: document.getElementById('colDolorFin').value,
+    cargaApta: cargaApta, pruebas: pruebas, notasBloque: notasBloque, conclusiones: document.getElementById('colConclusiones').value,
+    fase: document.getElementById('colFase').value, pasos: document.getElementById('colPasos').value };
+}
+
+function colGuardarBorrador() { var d = colLeerForm(); if (d && COL.actual) COL.borradores[COL.actual] = d; }
+
+function colAplicarBorrador() {
+  var d = COL.borradores[COL.actual];
+  colGate();
+  if (!d) return;
+  document.getElementById('colFecha').value = d.fecha || document.getElementById('colFecha').value;
+  document.getElementById('colDolorIni').value = d.dolorInicio || '';
+  document.getElementById('colDolorFin').value = d.dolorFin || '';
+  document.getElementById('colGate').checked = !!d.cargaApta;
+  var porN = {}; d.pruebas.forEach(function (p) { porN[p.n] = p; });
+  document.querySelectorAll('#colDetalle .col-test').forEach(function (r) {
+    var p = porN[r.getAttribute('data-n')]; if (!p) return;
+    r.querySelector('.f-estado').value = p.estado; r.querySelector('.f-res').value = p.resultado; r.querySelector('.f-cal').value = p.calidad;
+    r.querySelector('.f-rpe').value = p.rpe; r.querySelector('.f-sin').value = p.sintomas; r.querySelector('.f-not').value = p.notas;
+  });
+  document.querySelectorAll('#colDetalle .f-bloque').forEach(function (t) { t.value = (d.notasBloque || {})[t.getAttribute('data-b')] || ''; });
+  document.getElementById('colConclusiones').value = d.conclusiones || '';
+  document.getElementById('colFase').value = d.fase || '';
+  document.getElementById('colPasos').value = d.pasos || '';
+  colGate();
+}
+
+function colHistHtml(evs) {
+  if (!evs.length) return '<div class="col-vacio">Todavía no hay evaluaciones guardadas.</div>';
+  return evs.map(function (e) {
+    var h = '<div class="col-hist"><h4>Evaluación · ' + colEsc(e.fecha) + (e.fase ? ' · ' + colEsc(e.fase) : '') + '</h4>' +
+      '<span class="col-lbl">Dolor inicio ' + colEsc(e.dolorInicio || '—') + ' · final ' + colEsc(e.dolorFin || '—') + '</span>';
+    COL_BLOQUES.forEach(function (B) {
+      var ps = (e.pruebas || []).filter(function (p) { return String(p.bloque) === String(B.b); });
+      var nota = (e.notasBloque || {})[B.b];
+      if (B.b === 3 && e.version && !e.cargaApta) { h += '<h5>' + B.b + '. ' + colEsc(B.t) + '</h5><p style="color:var(--c-dim)">No realizado.</p>'; return; }
+      if (!ps.length && !nota) return;
+      h += '<h5>' + B.b + '. ' + colEsc(B.t) + '</h5>';
+      if (ps.length) h += '<table><tr><th>Prueba</th><th>Estado</th><th>Resultado</th><th>Cal.</th><th>RPE</th><th>Sínt.</th><th>Observaciones</th></tr>' + ps.map(function (p) {
+        return '<tr><td>' + colEsc((p.n ? p.n + '. ' : '') + p.nombre) + '</td><td>' + colEsc(p.estado) + '</td><td>' + colEsc(p.resultado) + (p.unidad ? ' ' + colEsc(p.unidad) : '') + '</td><td>' + colEsc(p.calidad) + '</td><td>' + colEsc(p.rpe) + '</td><td' + (+p.sintomas >= 4 ? ' class="col-red"' : '') + '>' + colEsc(p.sintomas || p.dolor) + '</td><td>' + colEsc(p.notas) + '</td></tr>';
+      }).join('') + '</table>';
+      if (nota) h += '<p><b>Observaciones:</b> ' + colEsc(nota) + '</p>';
+    });
+    if (e.conclusiones) h += '<p><b>Conclusiones:</b> ' + colEsc(e.conclusiones) + '</p>';
+    if (e.pasos) h += '<p><b>Próximos pasos:</b> ' + colEsc(e.pasos) + '</p>';
+    return h + '</div>';
+  }).join('');
+}
+
+function colGuardar() {
+  var d = colLeerForm();
+  var btn = document.getElementById('colGuardarBtn');
+  btn.disabled = true; btn.innerText = 'Guardando…';
+  var nombre = COL.actual;
+  colCall('guardar', { nombre: nombre, datos: d }).then(function (res) {
+    btn.disabled = false; btn.innerText = 'Guardar evaluación';
+    if (!res || !res.success) return colErr(res);
+    delete COL.borradores[nombre];
+    toast('Evaluación guardada');
+    return colCall('clientes', {}).then(function (r) {
+      if (!r || !r.success) return;
+      COL.clientes = r.clientes; colBadge();
+      var idx = 0; COL.clientes.forEach(function (c, i) { if (c.nombre === nombre) idx = i; });
+      COL.vista = 'hist'; COL.actual = null;
+      colAbrir(idx, 'hist');
+    });
+  }).catch(function (e) { btn.disabled = false; btn.innerText = 'Guardar evaluación'; colErr(e); });
+}
+
+colCall('clientes', {}).then(function (r) { if (r && r.success) { COL.clientes = r.clientes; colBadge(); } }).catch(function () {});
+
+function colCall(a, p) {
+  if (a === 'clientes') return api('/columna/clientes');
+  if (a === 'cliente') return api('/columna/cliente?nombre=' + encodeURIComponent(p.nombre));
+  return api('/columna/evaluacion', { method: 'POST', body: JSON.stringify(p) });
+}
+
+</script>
+</body>
+</html>

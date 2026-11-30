@@ -1,0 +1,21 @@
+{
+  "name": "freddy-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EL MÉTODO de Freddy: web, app de clientes y panel del coach en Cloudflare Workers + D1 (sin Google Sheets)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\"",
+    "migrar": "node --disable-warning=ExperimentalWarning scripts/migrar.mjs",
+    "pre:migrar": "wrangler d1 migrations apply freddy-db-pre --remote",
+    "pre:cargar": "wrangler d1 execute freddy-db-pre --remote --file datos.sql",
+    "pre:desplegar": "wrangler deploy && wrangler deploy -c wrangler.coach.jsonc"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0",
+    "wrangler": "^4.149.0"
+  }
+}

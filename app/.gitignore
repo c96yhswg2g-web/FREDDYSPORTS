@@ -1,0 +1,13 @@
+node_modules/
+# Datos reales y secretos: nunca al repositorio
+*.xlsx
+*.xls
+*.csv
+*.sql
+!migrations/*.sql
+.env
+.dev.vars
+.secret
+coach.db
+coach.db-*
+.wrangler/

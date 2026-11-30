@@ -1,0 +1,26 @@
+// Worker de la WEB + APP DE CLIENTES (PRE). El panel del coach va aparte: wrangler.coach.jsonc.
+// Los dos Workers comparten la misma base D1 (freddy-db-pre), que es la ÚNICA base de datos.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "account_id": "355260c9a7a6070fe963390dc7b22345", // cuenta de Freddy
+  "name": "freddy-app-pre",
+  "main": "src/app/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "freddy-db-pre",
+      "database_id": "d4376038-edf0-4569-a63a-d9aca7423e17",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": { "ENTORNO": "pre" },
+  "triggers": { "crons": ["0 4 * * *"] }, // limpieza diaria de sesiones caducadas
+  "observability": { "enabled": true }
+}
