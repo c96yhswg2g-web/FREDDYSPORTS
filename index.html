@@ -125,6 +125,29 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #b9
 /* Marcos rectos (Freddy, 11-dic) */
 .topnav .avz{border-radius:0!important}
 </style>
+<style id="liquid-glass">
+/* ===== Efecto cristal líquido (tipo iPhone) con marcos rectos — Freddy, 11-dic ===== */
+:root{--lg-hi:rgba(255,255,255,.6);--lg-lo:rgba(255,255,255,.14)}
+[style*="border-radius: 0"],[style*="border-radius:0"],.mbar,.topnav .avz,.bav-x,.bav-no,.bav-tags li,.bav-go,.bav-fed{
+  position:relative;isolation:isolate;
+  -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+  background-image:linear-gradient(135deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 55%,rgba(255,255,255,.16) 100%)!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+  box-shadow:inset 1.5px 1.5px 0 var(--lg-hi),inset -1px -1px 0 var(--lg-lo),inset 0 0 18px rgba(255,255,255,.10),0 10px 28px rgba(0,0,0,.28)!important;
+  transition:transform .2s ease,box-shadow .2s ease}
+/* tintes: cada color se vuelve cristal translúcido de su color */
+[style*="background: #b9ff00"]:is([style*="border-radius: 0"],[style*="border-radius:0"]),[style*="background:#b9ff00"]:is([style*="border-radius: 0"],[style*="border-radius:0"]),.bav-go{background-color:rgba(185,255,0,.82)!important}
+[style*="background: #ffffff"]:is([style*="border-radius: 0"],[style*="border-radius:0"]),[style*="background:#ffffff"]:is([style*="border-radius: 0"],[style*="border-radius:0"]),.bav-x{background-color:rgba(255,255,255,.78)!important}
+[style*="background: #0e1012"]:is([style*="border-radius: 0"],[style*="border-radius:0"]),[style*="background:#0e1012"]:is([style*="border-radius: 0"],[style*="border-radius:0"]){background-color:rgba(14,16,18,.62)!important}
+.topnav a.app:not(.avz),.bav-no,.bav-tags li,.bav-fed{background-color:rgba(255,255,255,.10)!important}
+.topnav .avz{background-color:rgba(216,35,42,.55)!important}
+.mbar{background-color:rgba(185,255,0,.82)!important}
+/* brillo que se desplaza al pasar el ratón */
+[style*="border-radius: 0"]:is(a,button):hover,[style*="border-radius:0"]:is(a,button):hover,.bav-go:hover,.bav-x:hover,.bav-no:hover,.topnav .avz:hover{transform:translateY(-1px);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.8),inset -1px -1px 0 var(--lg-lo),inset 0 0 22px rgba(255,255,255,.18),0 14px 34px rgba(0,0,0,.32)!important}
+/* en fondos claros el borde se ve un poco más */
+#planes :is([style*="border-radius: 0"],[style*="border-radius:0"]){border-color:rgba(14,16,18,.14)!important}
+@media (prefers-reduced-motion:reduce){[style*="border-radius: 0"],[style*="border-radius:0"]{transition:none}}
+</style>
 </head>
 <body>
 <a class="skip" href="#metodo">Saltar al contenido</a>
