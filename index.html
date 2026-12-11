@@ -74,7 +74,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #b9
 .bav-card{position:relative;width:min(520px,100%);max-height:calc(100vh - 36px);overflow:auto;border-radius:22px;color:#fff;font-family:Geist,Helvetica,Arial,sans-serif;text-align:center;padding:34px 28px 26px;
  background:radial-gradient(120% 70% at 50% 108%,#FFC24A 0%,#e2552c 24%,#9c1f33 46%,#3a0f1d 68%,#0e1012 92%);border:1px solid rgba(255,194,74,.35);box-shadow:0 30px 80px rgba(0,0,0,.55);animation:bavUp .45s cubic-bezier(.2,.8,.2,1) both}
 .bav-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(14,16,18,.5);color:#fff;font-size:22px;line-height:1;cursor:pointer}
-.bav-fed{display:inline-flex;align-items:center;gap:12px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(14,16,18,.55);border:1px solid rgba(255,255,255,.18);font-size:14px;text-align:left;line-height:1.25}
+.bav-fed{display:inline-flex;align-items:center;gap:12px;padding:8px 16px 8px 10px;border-radius:0;background:rgba(14,16,18,.55);border:1px solid rgba(255,255,255,.18);font-size:14px;text-align:left;line-height:1.25}
 .bav-fed img{height:44px;width:auto}
 .bav-fed b{display:block;font-weight:600}
 .bav-k{margin:22px 0 6px;font-family:Doto,monospace;font-weight:900;color:#b9ff00;letter-spacing:.08em;font-size:14px;text-transform:uppercase}
@@ -82,8 +82,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #b9
 .bav h2 em{display:block;font-style:italic;color:transparent;-webkit-text-stroke:1.5px #fff}
 .bav p{margin:16px auto 0;max-width:400px;color:#f1e6df;font-size:16px;line-height:1.5}
 .bav-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0;padding:0;list-style:none}
-.bav-tags li{padding:7px 12px;border-radius:999px;background:rgba(14,16,18,.55);border:1px solid rgba(255,255,255,.18);font-size:13px}
-.bav-go{display:flex;align-items:center;justify-content:center;gap:10px;margin:24px 0 0;min-height:54px;border-radius:999px;background:#b9ff00;color:#0e1012;font-weight:600;font-size:17px;text-decoration:none}
+.bav-tags li{padding:7px 12px;border-radius:0;background:rgba(14,16,18,.55);border:1px solid rgba(255,255,255,.18);font-size:13px}
+.bav-go{display:flex;align-items:center;justify-content:center;gap:10px;margin:24px 0 0;min-height:54px;border-radius:0;background:#b9ff00;color:#0e1012;font-weight:600;font-size:17px;text-decoration:none}
 .bav-more{display:inline-block;margin-top:12px;padding:10px;color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .bav-no{display:block;margin:2px auto 0;padding:10px;background:none;border:0;color:#d9c9c1;font:inherit;font-size:14px;cursor:pointer}
 @keyframes bavIn{from{opacity:0}}@keyframes bavUp{from{opacity:0;transform:translateY(24px) scale(.97)}}
@@ -115,12 +115,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #b9
 /* Ventana: entra como una cortina desde abajo, 3 s después de ver la portada; «Saltar» bien visible */
 .bav.on{animation:bavCurtain .7s cubic-bezier(.2,.8,.2,1) both!important}
 @keyframes bavCurtain{from{transform:translateY(100%)}to{transform:none}}
-.bav-x{width:auto!important;height:auto!important;min-height:38px;padding:0 14px!important;border-radius:999px!important;background:#fff!important;color:#0e1012!important;border:0!important;font:600 13.5px Geist,Helvetica,Arial,sans-serif!important;display:inline-flex;align-items:center;gap:7px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.bav-x{width:auto!important;height:auto!important;min-height:38px;padding:0 14px!important;border-radius:0!important;background:#fff!important;color:#0e1012!important;border:0!important;font:600 13.5px Geist,Helvetica,Arial,sans-serif!important;display:inline-flex;align-items:center;gap:7px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .bav-x span{font-size:12px}
 .bav-x:hover{background:#b9ff00!important}
-.bav-no{margin-top:14px!important;padding:12px 22px!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:999px;color:#fff!important;font-size:15px!important;font-weight:500}
+.bav-no{margin-top:14px!important;padding:12px 22px!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:0;color:#fff!important;font-size:15px!important;font-weight:500}
 .bav-no:hover{background:rgba(255,255,255,.12)}
 @media (prefers-reduced-motion:reduce){.bav.on{animation:none!important}}
+
+/* Marcos rectos (Freddy, 11-dic) */
+.topnav .avz{border-radius:0!important}
 </style>
 </head>
 <body>
