@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autorización familiar · Beca Avanzar · FreddySport</title>
+<meta name="description" content="Autorización de madre, padre o tutor/a para la Beca Avanzar de la Federación Cántabra de Rugby. Rellénala en el móvil o en el ordenador, descárgala en PDF o imprímela.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Geist:wght@300;400;500;600;700&family=Saira:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1012;--card:#16191c;--line:#2a2f34;--ink:#e9ebe8;--mute:#9aa1a7;--lime:#b9ff00;--granate:#721C34;--red:#D8232A;--gold:#FFC24A;--night:#1A0710}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Geist,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--lime)}
+img{display:block;max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,18px)}
+.disp{font-family:Saira,Helvetica,Arial,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.015em}
+.tag{font-family:Doto,ui-monospace,monospace;font-weight:900;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:0;font:600 16px Geist,sans-serif;text-decoration:none;cursor:pointer;border:0;transition:transform .2s}
+.btn.lime{background:var(--lime);color:var(--bg)}
+.btn.lime:hover{transform:translateY(-2px)}
+.btn.ghost{color:var(--ink);border:1px solid #4a5056;background:rgba(14,16,18,.4)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.sm{min-height:42px;padding:8px 18px;font-size:14px}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.btn[disabled]{opacity:.6;cursor:progress}
+
+nav.top{position:sticky;top:0;z-index:10;background:rgba(14,16,18,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+nav.top .brand img{height:30px;width:auto}
+nav.top .links{display:flex;gap:26px;font-size:14px}
+nav.top .links a{color:#c3c9ce;text-decoration:none}
+nav.top .links a:hover,nav.top .links a[aria-current]{color:var(--ink)}
+nav.top .links a[aria-current]{box-shadow:inset 0 -2px 0 var(--lime);padding-bottom:4px}
+
+/* cabecera */
+.head{position:relative;overflow:hidden;background:linear-gradient(180deg,#120408 0%,#2A0812 55%,#4A0F1F 100%);border-bottom:1px solid var(--line)}
+.head::after{content:"";position:absolute;left:50%;bottom:-180px;width:900px;height:360px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,194,74,.55),rgba(216,35,42,.25) 55%,transparent);pointer-events:none}
+.head .wrap{position:relative;z-index:1;padding-top:54px;padding-bottom:54px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:end}
+.head h1{font-size:clamp(44px,7vw,84px);margin:12px 0 18px}
+.head h1 em{color:var(--gold);font-style:inherit}
+.head p{margin:0;color:#e5d9d6;max-width:34em}
+.ways{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ways li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;background:rgba(10,2,6,.5);border:1px solid rgba(255,246,238,.14);padding:12px 14px;font-size:15px;line-height:1.45;color:#efe5e2}
+.ways b{color:#fff}
+.ways span.n{font-family:Doto,monospace;font-weight:900;color:var(--lime);font-size:18px;line-height:1.2}
+
+/* barra de acciones */
+.bar{position:sticky;top:66px;z-index:9;background:rgba(14,16,18,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.bar .acts{display:flex;flex-wrap:wrap;gap:10px}
+.bar .note{font-size:13px;color:var(--mute);max-width:30em}
+.status{font-size:14px;color:var(--lime);margin:0}
+
+/* hojas */
+.desk{padding:40px 0 70px}
+.sheets{display:grid;gap:28px;justify-items:center}
+.sheet{--ink2:#1A0710;--soft:#5a4a50;--rule:#8a7a80;width:min(100%,794px);background:#fff;color:var(--ink2);position:relative;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45);font-family:Geist,Helvetica,Arial,sans-serif;display:flex;flex-direction:column}
+.s-band{position:relative;background:linear-gradient(180deg,#120408 0%,#2A0812 55%,#4A0F1F 100%);color:#FFF6EE;padding:30px 48px 26px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;overflow:hidden}
+.s-band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.s-band .k{font-family:Geist,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px}
+.s-band .k::before{content:"";width:34px;height:2px;background:var(--red)}
+.s-band h2{font-family:Saira,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;font-size:30px;line-height:1;margin:10px 0 0;letter-spacing:-.01em}
+.s-band h2 span{color:var(--gold)}
+.s-band img{height:58px;width:auto;flex:none}
+.s-band.small{padding:20px 48px 18px}
+.s-band.small h2{font-size:20px;margin-top:6px}
+.s-band.small img{height:38px}
+.s-body{padding:18px 48px 24px;flex:1}
+.s-intro{font-size:12.5px;line-height:1.5;color:#3a2a30;margin:0}
+.s-h{font-family:Saira,sans-serif;font-style:italic;font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.01em;color:var(--granate);margin:18px 0 6px;display:flex;align-items:center;gap:9px}
+.s-h i{font-style:normal;font-family:Geist,sans-serif;font-weight:700;display:inline-block;text-align:center;line-height:22px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11.5px;flex:none}
+.fr{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap}
+.fd{flex:1 1 160px;display:flex;align-items:flex-end;gap:8px;font-size:11.5px;color:var(--soft);white-space:nowrap}
+.fd.w2{flex-grow:2}.fd.w3{flex:1 1 100%}
+.fd input{flex:1;width:100%;min-width:50px;border:0;border-bottom:1px solid var(--rule);background:transparent;border-radius:0;padding:4px 2px 2px;font:500 13.5px Geist,sans-serif;color:#0d0306;height:26px;outline:0}
+.fd input:focus{border-bottom:2px solid var(--red);background:#fbf3f4}
+.s-p{font-size:12.3px;line-height:1.5;color:#2a1a20;margin:4px 0 0}
+.s-ul{list-style:none;margin:4px 0 0;padding:0}
+.s-ul li{font-size:12.3px;line-height:1.45;color:#2a1a20;padding-left:14px;position:relative;margin-top:3px}
+.s-ul li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.yn{margin-top:10px;border:1px solid #d9cfd2;border-left:3px solid var(--red);background:#fbf7f8;padding:8px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 22px;font-size:12.3px}
+.yn .lbl{color:#2a1a20}
+.yn .h{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a7a80;text-align:center}
+.yn .h:first-child{text-align:left}
+.cb{appearance:none;-webkit-appearance:none;border:0;background:transparent;padding:4px 2px;margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:600 12.3px Geist,sans-serif;color:#1A0710}
+.cb .bx{width:17px;height:17px;border:1.5px solid #1A0710;border-radius:2px;display:inline-block;text-align:center;font-size:12px;line-height:14px;font-weight:700;color:#fff;background:#fff;flex:none}
+.cb[aria-checked=true] .bx{background:var(--granate);border-color:var(--granate)}
+.cb:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.yn.multi{row-gap:4px}
+.yn.multi .cb{justify-content:center}
+.s-legal{font-size:10.4px;line-height:1.5;color:#4a3a40;margin:2px 0 0}
+.s-legal b{color:#1A0710}
+.sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+.sig .pad{position:relative;border-bottom:1.2px solid #1A0710;height:96px;background:linear-gradient(180deg,#fff 0%,#fbf7f8 100%)}
+.sig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sig .hint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:11px;color:#b3a7ab;pointer-events:none}
+.sig.has .hint{display:none}
+.sig .cap{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-top:5px;font-size:10.8px;color:var(--soft);line-height:1.35}
+.sig .cap b{display:block;color:#1A0710;font-size:11.3px}
+.sig .clr{border:0;background:none;color:var(--red);font:600 10.8px Geist,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
+.sig .fd{margin-top:6px}
+.s-foot{background:#1A0710;color:rgba(255,246,238,.85);font-size:10.4px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 48px}
+.s-foot b{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:9.5px;margin-right:6px}
+
+/* modo A4 exacto para PDF e impresión */
+body.capture .sheet{width:794px;height:1123px;box-shadow:none}
+body.capture .sig .hint,body.capture .sig .clr{display:none}
+body.capture .fd input{display:none}
+.fd .iv{flex:1;display:block;border-bottom:1px solid var(--rule);font:500 13.5px/20px Geist,sans-serif;color:#0d0306;height:26px;padding:4px 2px 2px;white-space:nowrap;overflow:hidden}
+
+.cover{position:fixed;inset:0;z-index:50;background:rgba(14,16,18,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:18px;color:var(--ink)}
+.cover.on{display:flex}
+.cover .spin{width:42px;height:42px;border:4px solid #2a2f34;border-top-color:var(--lime);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+footer{background:#000;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-top:28px;padding-bottom:28px;font-size:14px;color:#9aa1a7}
+footer a{color:#c3c9ce}
+
+@media(max-width:960px){
+  .head .wrap{grid-template-columns:minmax(0,1fr)}
+  nav.top .links{display:none}
+}
+@media(max-width:620px){
+  nav.top .brand img{height:24px}
+  .s-band,.s-body,.s-foot{padding-left:20px;padding-right:20px}
+  .s-band h2{font-size:23px}
+  .s-band img{height:44px}
+  .sigs{grid-template-columns:minmax(0,1fr)}
+  .s-foot{flex-direction:column;align-items:flex-start}
+  .bar{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0}
+  .bar .wrap{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .bar .acts{width:100%;flex-wrap:nowrap}.bar .acts .btn{flex:1 1 0;padding:10px 12px}
+  .bar .acts .blank,.bar .note{display:none}
+  .bar .status:empty{display:none}
+  .yn:not(.multi){grid-template-columns:auto auto;justify-content:start}.yn:not(.multi) .lbl{grid-column:1/-1}
+  .desk{padding-bottom:110px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.btn.lime:hover{transform:none}}
+
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  nav.top,.head,.bar,footer,.cover{display:none!important}
+  .desk{padding:0}.desk>.wrap{padding:0;max-width:none}
+  .sheets{display:block}
+  .sheet{width:210mm!important;height:297mm!important;box-shadow:none;page-break-after:always;break-after:page;margin:0}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+  .s-band,.s-body,.s-foot{padding-left:48px!important;padding-right:48px!important}
+  .s-band h2{font-size:30px!important}.s-band img{height:58px!important}
+  .s-band.small h2{font-size:20px!important}.s-band.small img{height:38px!important}
+  .sigs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .s-foot{flex-direction:row!important;align-items:center!important}
+  .sig .hint,.sig .clr{display:none}
+}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Principal"><div class="wrap">
+  <a class="brand" href="https://freddysport.com/" aria-label="FreddySport, inicio"><img src="logo-freddysport.png" alt="FreddySport" width="148" height="30"></a>
+  <div class="links"><a href="../#que">La beca</a><a href="../#como">Cómo presentarte</a><a href="./" aria-current="page">Autorización</a><a href="../#dudas">Dudas</a></div>
+  <a class="btn lime sm" href="../#apuntate">Presentar candidatura</a>
+</div></nav>
+
+<main id="main">
+<header class="head"><div class="wrap">
+  <div>
+    <div class="tag">Beca Avanzar · Paso 2</div>
+    <h1 class="disp">Autorización <em>familiar.</em></h1>
+    <p>Para que un jugador o jugadora menor de edad participe en la beca necesitamos la autorización de su madre, padre o tutor/a. Elige la forma que te sea más cómoda.</p>
+  </div>
+  <ol class="ways">
+    <li><span class="n">01</span><span><b>Rellénala aquí</b>, en el móvil o en el ordenador. Podéis firmar con el dedo o con el ratón.</span></li>
+    <li><span class="n">02</span><span><b>Descárgala en PDF</b> y envíala a <a href="mailto:Contacto@freddysport.com">Contacto@freddysport.com</a>, o <b>imprímela</b> y entrégala firmada en la primera sesión.</span></li>
+    <li><span class="n">03</span><span>¿Prefieres hacerlo a mano? <a href="autorizacion-beca-avanzar-para-imprimir.pdf" download>Descarga la versión en blanco</a>.</span></li>
+  </ol>
+</div></header>
+
+<div class="bar" role="region" aria-label="Acciones"><div class="wrap">
+  <div class="acts">
+    <button class="btn lime" type="button" id="dl">Descargar PDF <span aria-hidden="true">↓</span></button>
+    <button class="btn ghost" type="button" id="pr">Imprimir</button>
+    <a class="btn ghost blank" href="autorizacion-beca-avanzar-para-imprimir.pdf" download>En blanco</a>
+  </div>
+  <p class="note">Lo que escribas se queda en tu dispositivo: esta página no envía datos a ningún sitio.</p>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</div></div>
+
+<section class="desk"><div class="wrap"><form class="sheets" id="doc" autocomplete="on" onsubmit="return false">
+
+<!-- HOJA 1 -->
+<article class="sheet" aria-label="Página 1 de 2">
+  <div class="s-band"><div><div class="k">Beca Avanzar · Temporada 2026–27</div><h2>Autorización de madre, padre<br><span>o tutor legal</span></h2></div><img src="logo-federacion.png" alt="Federación Cántabra de Rugby"></div>
+  <div class="s-body">
+    <p class="s-intro">Para que un jugador o jugadora menor de edad participe en la Beca Avanzar de la Federación Cántabra de Rugby, necesitamos esta autorización firmada. Envíala a Contacto@freddysport.com o entrégala al preparador en la primera sesión.</p>
+
+    <h3 class="s-h"><i>A</i>Datos del jugador o jugadora</h3>
+    <div class="fr"><label class="fd w3">Nombre y apellidos<input name="menor_nombre" autocomplete="off"></label></div>
+    <div class="fr"><label class="fd">Fecha de nacimiento<input name="menor_nacimiento" inputmode="numeric" placeholder="dd/mm/aaaa"></label><label class="fd">DNI / NIE<input name="menor_dni"></label><label class="fd">Categoría (M16 / M18)<input name="menor_categoria"></label></div>
+    <div class="fr"><label class="fd w2">Club<input name="menor_club"></label><label class="fd">Teléfono del jugador/a<input name="menor_tel" type="tel" inputmode="tel"></label></div>
+    <div class="fr"><label class="fd w3">Alergias, lesiones o indicaciones médicas que el preparador deba conocer<input name="menor_salud"></label></div>
+    <div class="fr"><label class="fd w3"><input name="menor_salud2" aria-label="Alergias, lesiones o indicaciones médicas (continuación)"></label></div>
+
+    <h3 class="s-h"><i>B</i>Datos de la madre, padre o tutor legal</h3>
+    <div class="fr"><label class="fd w2">Nombre y apellidos<input name="tutor_nombre" autocomplete="name"></label><label class="fd">DNI / NIE<input name="tutor_dni"></label></div>
+    <div class="fr"><label class="fd">Teléfono<input name="tutor_tel" type="tel" inputmode="tel" autocomplete="tel"></label><label class="fd w2">Email<input name="tutor_email" type="email" autocomplete="email"></label></div>
+    <div class="fr"><label class="fd w2">Otra persona de contacto en caso de urgencia<input name="urgencia_nombre"></label><label class="fd">Teléfono<input name="urgencia_tel" type="tel" inputmode="tel"></label></div>
+
+    <h3 class="s-h"><i>1</i>Participación en los entrenamientos</h3>
+    <p class="s-p">Autorizo a mi hijo/a o menor a mi cargo a participar en la Beca Avanzar: un programa de preparación física organizado por la Federación Cántabra de Rugby y dirigido por el preparador físico <b>Freddy Alexander Ferreras De Los Santos (FreddySport)</b>.</p>
+    <ul class="s-ul">
+      <li>Sesiones los martes y jueves de 16:00 a 16:55 en CrossFit Greywolves (Santander), con el box abierto desde las 15:30 para quien pueda llegar antes.</li>
+      <li>Declaro que no conozco ningún motivo médico que le impida hacer ejercicio físico y me comprometo a avisar de cualquier lesión, enfermedad o cambio que pueda afectar a su participación.</li>
+      <li>Los desplazamientos de ida y vuelta al box corren a cargo de la familia.</li>
+      <li>En caso de urgencia, autorizo a que se le preste primera asistencia y, si hace falta, se le traslade a un centro sanitario, avisando a la familia de inmediato.</li>
+    </ul>
+    <div class="yn" role="radiogroup" aria-label="Participación en la Beca Avanzar" data-name="participacion">
+      <span class="lbl">Participación en la Beca Avanzar</span>
+      <button type="button" class="cb" role="radio" aria-checked="false" data-v="si"><span class="bx" aria-hidden="true"></span>Sí, autorizo</button>
+      <button type="button" class="cb" role="radio" aria-checked="false" data-v="no"><span class="bx" aria-hidden="true"></span>No autorizo</button>
+    </div>
+  </div>
+  <div class="s-foot"><span><b>Dudas</b>Freddy Alexander Ferreras De Los Santos · Contacto@freddysport.com · 623 236 555</span><span>Página 1 de 2</span></div>
+</article>
+
+<!-- HOJA 2 -->
+<article class="sheet" aria-label="Página 2 de 2">
+  <div class="s-band small"><div><div class="k">Beca Avanzar · Autorización familiar</div><h2>Imagen, datos <span>y firma</span></h2></div><img src="logo-federacion.png" alt="Federación Cántabra de Rugby"></div>
+  <div class="s-body">
+    <h3 class="s-h"><i>2</i>Imagen: fotografía y vídeo</h3>
+    <p class="s-p">Durante las sesiones y actividades de la beca se harán fotos y vídeos, también con dron (Exadio Dron), para informar del programa y darlo a conocer. Marca en cada línea si autorizas o no que aparezca la imagen del jugador o jugadora:</p>
+    <div class="yn multi">
+      <span class="h">Uso</span><span class="h">Sí</span><span class="h">No</span>
+      <span class="lbl" id="u1">Web y redes sociales de la Federación Cántabra de Rugby y de FreddySport</span>
+      <span role="radiogroup" aria-labelledby="u1" data-name="img_web" style="display:contents"><button type="button" class="cb" role="radio" aria-checked="false" data-v="si" aria-label="Sí"><span class="bx" aria-hidden="true"></span></button><button type="button" class="cb" role="radio" aria-checked="false" data-v="no" aria-label="No"><span class="bx" aria-hidden="true"></span></button></span>
+      <span class="lbl" id="u2">Prensa y medios de comunicación</span>
+      <span role="radiogroup" aria-labelledby="u2" data-name="img_prensa" style="display:contents"><button type="button" class="cb" role="radio" aria-checked="false" data-v="si" aria-label="Sí"><span class="bx" aria-hidden="true"></span></button><button type="button" class="cb" role="radio" aria-checked="false" data-v="no" aria-label="No"><span class="bx" aria-hidden="true"></span></button></span>
+      <span class="lbl" id="u3">Carteles, presentaciones, memorias y materiales para colaboradores de la beca</span>
+      <span role="radiogroup" aria-labelledby="u3" data-name="img_materiales" style="display:contents"><button type="button" class="cb" role="radio" aria-checked="false" data-v="si" aria-label="Sí"><span class="bx" aria-hidden="true"></span></button><button type="button" class="cb" role="radio" aria-checked="false" data-v="no" aria-label="No"><span class="bx" aria-hidden="true"></span></button></span>
+      <span class="lbl" id="u4">Grupos internos de comunicación de la beca (por ejemplo, WhatsApp)</span>
+      <span role="radiogroup" aria-labelledby="u4" data-name="img_grupos" style="display:contents"><button type="button" class="cb" role="radio" aria-checked="false" data-v="si" aria-label="Sí"><span class="bx" aria-hidden="true"></span></button><button type="button" class="cb" role="radio" aria-checked="false" data-v="no" aria-label="No"><span class="bx" aria-hidden="true"></span></button></span>
+    </div>
+    <p class="s-p">La autorización es gratuita, solo para estos fines y nunca para un uso que pueda dañar la dignidad o la reputación del menor. Se puede retirar en cualquier momento por escrito, sin efecto sobre lo ya publicado.</p>
+
+    <h3 class="s-h"><i>3</i>Protección de datos</h3>
+    <p class="s-legal"><b>Responsable:</b> Federación Cántabra de Rugby. <b>Finalidad:</b> gestionar la participación en la Beca Avanzar (seguimiento del entrenamiento, comunicación con la familia y atención en caso de urgencia) y, si se autoriza arriba, la difusión de imágenes. <b>Legitimación:</b> el consentimiento de la familia y, en su caso, del propio jugador o jugadora (art. 6.1.a RGPD y art. 7 LO 3/2018). Los datos de salud se usan solo para proteger al deportista y los conoce únicamente el preparador. <b>Destinatarios:</b> el preparador físico de la beca; no se ceden a terceros salvo obligación legal. <b>Conservación:</b> durante la temporada 2026–27 y el tiempo necesario para atender responsabilidades legales. <b>Derechos:</b> acceso, rectificación, supresión, oposición, limitación y portabilidad, dirigiéndose a la Federación Cántabra de Rugby o a Contacto@freddysport.com; también se puede reclamar ante la Agencia Española de Protección de Datos (aepd.es). Esta autorización se rige por la LO 1/1982 de protección del derecho a la propia imagen, la LO 1/1996 de Protección Jurídica del Menor, el Reglamento (UE) 2016/679 y la LO 3/2018.</p>
+
+    <h3 class="s-h"><i>4</i>Firma</h3>
+    <p class="s-p">Firmo como madre, padre o tutor legal, con la conformidad del jugador o jugadora, que por tener 14 años o más firma también su consentimiento.</p>
+    <div class="fr"><label class="fd" style="flex:1.6 1 160px">En<input name="lugar" value="Santander"></label><label class="fd" style="flex:.5 1 70px">, a<input name="dia" inputmode="numeric"></label><label class="fd" style="flex:1.3 1 130px">de<input name="mes"></label><label class="fd" style="flex:.6 1 90px">de<input name="anio" inputmode="numeric"></label></div>
+    <div class="sigs">
+      <div class="sig" data-sig="tutor"><div class="pad"><canvas width="600" height="240" aria-label="Firma de la madre, padre o tutor legal"></canvas><span class="hint">Firma aquí</span></div><div class="cap"><span><b>Madre, padre o tutor legal</b></span><button type="button" class="clr">Borrar</button></div><label class="fd">DNI<input name="firma1_dni"></label></div>
+      <div class="sig" data-sig="tutor2"><div class="pad"><canvas width="600" height="240" aria-label="Firma del segundo progenitor o tutor (opcional)"></canvas><span class="hint">Firma aquí (opcional)</span></div><div class="cap"><span><b>Segundo progenitor o tutor (opcional)</b></span><button type="button" class="clr">Borrar</button></div><label class="fd">DNI<input name="firma2_dni"></label></div>
+      <div class="sig" data-sig="menor"><div class="pad"><canvas width="600" height="240" aria-label="Firma del jugador o jugadora"></canvas><span class="hint">Firma aquí</span></div><div class="cap"><span><b>Jugador o jugadora</b></span><button type="button" class="clr">Borrar</button></div></div>
+    </div>
+  </div>
+  <div class="s-foot"><span><b>Dudas</b>Freddy Alexander Ferreras De Los Santos · Contacto@freddysport.com · 623 236 555</span><span>Página 2 de 2</span></div>
+</article>
+
+</form></div></section>
+</main>
+
+<footer><div class="wrap"><span>© FreddySport · Federación Cántabra de Rugby · Temporada 2026–27</span><span><a href="../">Volver a la Beca Avanzar</a> · <a href="https://freddysport.com/legal.html#privacidad">Privacidad</a></span></div></footer>
+
+<div class="cover" id="cover" aria-hidden="true"><div class="spin"></div><span>Preparando tu PDF…</span></div>
+
+<script>
+{
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const status = $('#status');
+
+  // fecha de hoy
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const hoy = new Date();
+  $('[name=dia]').value = hoy.getDate();
+  $('[name=mes]').value = meses[hoy.getMonth()];
+  $('[name=anio]').value = hoy.getFullYear();
+
+  // casillas Sí / No
+  $$('[role=radiogroup]').forEach(g => {
+    const opts = $$('.cb', g);
+    opts.forEach((b, i) => {
+      b.addEventListener('click', () => opts.forEach(o => { const on = o === b; o.setAttribute('aria-checked', on ? 'true' : 'false'); o.querySelector('.bx').textContent = on ? '✓' : ''; }));
+      b.addEventListener('keydown', e => {
+        if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+        e.preventDefault(); const n = opts[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + opts.length) % opts.length]; n.focus(); n.click();
+      });
+    });
+  });
+
+  // firmas con el dedo o el ratón
+  $$('.sig').forEach(box => {
+    const cv = $('canvas', box), ctx = cv.getContext('2d');
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#120408'; ctx.lineWidth = 4.2;
+    let drawing = false, last = null;
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.addEventListener('pointerdown', e => { drawing = true; last = pt(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last[0], last[1], 2, 0, 7); ctx.fillStyle = '#120408'; ctx.fill(); box.classList.add('has'); });
+    cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; });
+    const end = () => { drawing = false; };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    $('.clr', box).addEventListener('click', () => { ctx.clearRect(0, 0, cv.width, cv.height); box.classList.remove('has'); });
+  });
+
+  // carga de librerías solo cuando hacen falta
+  const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error(src)); document.head.appendChild(s); });
+  let libs;
+  const getLibs = () => libs || (libs = Promise.all([window.html2canvas || load('vendor/html2canvas-pro.min.js'), window.jspdf || load('vendor/jspdf.umd.min.js')]));
+
+  const slug = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  async function makePdf() {
+    await getLibs(); await document.fonts.ready;
+    document.activeElement && document.activeElement.blur();
+    const shown = $$('.fd input').map(inp => { const s = document.createElement('span'); s.className = 'iv'; s.textContent = inp.value; inp.after(s); return s; });
+    document.body.classList.add('capture');
+    try {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+      const sheets = $$('.sheet');
+      for (let i = 0; i < sheets.length; i++) {
+        const c = await html2canvas(sheets[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1200 });
+        if (i) pdf.addPage();
+        pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297);
+      }
+      pdf.setProperties({ title: 'Autorización familiar · Beca Avanzar', subject: 'Federación Cántabra de Rugby · Temporada 2026–27' });
+      return pdf;
+    } finally { document.body.classList.remove('capture'); shown.forEach(s => s.remove()); }
+  }
+
+  const dl = $('#dl'), cover = $('#cover');
+  dl.addEventListener('click', async () => {
+    dl.disabled = true; cover.classList.add('on'); status.textContent = '';
+    try {
+      const pdf = await makePdf();
+      const n = slug($('[name=menor_nombre]').value);
+      pdf.save('autorizacion-beca-avanzar' + (n ? '-' + n : '') + '.pdf');
+      status.textContent = 'PDF descargado. Envíalo a Contacto@freddysport.com.';
+    } catch (e) {
+      status.textContent = 'No se ha podido crear el PDF. Prueba con «Imprimir» y elige «Guardar como PDF».';
+    } finally { dl.disabled = false; cover.classList.remove('on'); }
+  });
+
+  $('#pr').addEventListener('click', () => window.print());
+}
+</script>
+</body>
+</html>
