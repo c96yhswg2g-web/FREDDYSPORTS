@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreddySport</title>
+<meta name="description" content="Tu entrenamiento FreddySport en la pantalla de inicio de tu móvil.">
+<meta name="theme-color" content="#1f2327">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FreddySport">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/png" href="/app/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
+<style>
+  :root { --bg:#1f2327; --card:#2a2f34; --ink:#f2f3f0; --mut:#9aa1a8; --lime:#b9ff00; --sb:env(safe-area-inset-bottom,0px); --st:env(safe-area-inset-top,0px); }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:Helvetica, Arial, sans-serif; -webkit-font-smoothing:antialiased; overflow:hidden; }
+  #app { position:fixed; left:0; right:0; top:var(--st); bottom:0; width:100%; height:calc(100% - var(--st)); border:0; background:var(--bg); }
+  #splash { position:fixed; inset:0; z-index:5; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; transition:opacity .35s; }
+  #splash.fuera { opacity:0; pointer-events:none; }
+  #splash img { width:min(240px,60vw); height:auto; }
+  .barra { width:140px; height:3px; border-radius:9px; background:#2f353b; overflow:hidden; }
+  .barra i { display:block; height:100%; width:40%; background:var(--lime); border-radius:9px; animation:ir 1s infinite ease-in-out; }
+  @keyframes ir { from { transform:translateX(-100%); } to { transform:translateX(260%); } }
+  #offline { position:fixed; inset:0; z-index:6; background:var(--bg); display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:32px; text-align:center; }
+  #offline.on { display:flex; }
+  #offline h1 { margin:0; font-size:26px; font-style:italic; text-transform:uppercase; }
+  #offline p { margin:0; color:var(--mut); max-width:300px; line-height:1.5; }
+  .btn { background:var(--lime); color:#14171a; border:0; border-radius:16px; padding:15px 24px; font-weight:700; font-size:16px; cursor:pointer; }
+  /* Aviso para instalar */
+  #instalar { position:fixed; left:12px; right:12px; bottom:calc(var(--sb) + 12px); z-index:7; background:var(--card); border:1px solid rgba(255,255,255,.1); border-radius:22px; padding:16px; display:none; gap:14px; align-items:flex-start; box-shadow:0 18px 40px rgba(0,0,0,.45); max-width:480px; margin:0 auto; }
+  #instalar.on { display:flex; animation:sube .35s cubic-bezier(.2,.9,.2,1); }
+  @keyframes sube { from { transform:translateY(130%); } }
+  #instalar img { width:52px; height:52px; border-radius:13px; flex:none; }
+  #instalar b { display:block; font-size:16px; margin-bottom:3px; }
+  #instalar p { margin:0; font-size:14px; color:var(--mut); line-height:1.45; }
+  #instalar .acc { display:flex; gap:8px; margin-top:12px; }
+  #instalar .acc .btn { padding:11px 18px; font-size:15px; border-radius:13px; }
+  #instalar .no { background:none; color:var(--mut); border:0; font-size:14px; cursor:pointer; padding:11px 8px; }
+  .ios-ic { display:inline-block; width:16px; height:16px; vertical-align:-3px; }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+  <div id="splash"><img src="/app/icons/logo.png" alt="FreddySport"><div class="barra"><i></i></div></div>
+
+  <div id="offline"><img src="/app/icons/icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px"><h1>Sin conexión</h1><p>Tu entrenamiento necesita internet. En cuanto vuelva, se abre solo.</p><button class="btn" onclick="location.reload()">Reintentar</button></div>
+
+  <iframe id="app" title="FreddySport · Mi entrenamiento" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+  <div id="instalar" role="dialog" aria-label="Instalar la app">
+    <img src="/app/icons/icon-192.png" alt="">
+    <div style="flex:1">
+      <b>Ten FreddySport en tu móvil</b>
+      <p id="instTexto">Añádela a tu pantalla de inicio y ábrela como una app.</p>
+      <div class="acc"><button class="btn" id="instBtn">Instalar</button><button class="no" id="instNo">Ahora no</button></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  // Enlace de "Mi entrenamiento" (Google Apps Script)
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbwi4pCS8cFRrwLaAi_SiLF9WZFaj_q6je7Ho7M4Pl6yN7PekbBvx0cI9iVjSFkxoOW5/exec';
+
+  var marco = document.getElementById('app'), splash = document.getElementById('splash');
+  var quitarSplash = function () { splash.classList.add('fuera'); setTimeout(function () { splash.style.display = 'none'; }, 400); };
+
+  if (!navigator.onLine) document.getElementById('offline').classList.add('on');
+  else {
+    marco.addEventListener('load', function () { setTimeout(quitarSplash, 300); });
+    marco.src = APP_URL;
+    setTimeout(quitarSplash, 9000);
+  }
+  addEventListener('online', function () { if (document.getElementById('offline').classList.contains('on')) location.reload(); });
+
+  // ---- Instalar en la pantalla de inicio ----
+  var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var ua = navigator.userAgent || '';
+  var esIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var esSafari = esIOS && /safari/i.test(ua) && !/crios|fxios|edgios|gsa/i.test(ua);
+  var aviso = document.getElementById('instalar'), btn = document.getElementById('instBtn'), texto = document.getElementById('instTexto');
+  var pedido = null;
+  var forzar = /[?&]instalar=1/.test(location.search);
+  var pospuesto = !forzar && +ls.get('fsInstNo') > Date.now();
+
+  function mostrar() { if (!instalada && !pospuesto) setTimeout(function () { aviso.classList.add('on'); }, forzar ? 600 : 4000); }
+
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); pedido = e; mostrar(); });
+  addEventListener('appinstalled', function () { aviso.classList.remove('on'); });
+
+  if (esIOS) {
+    if (esSafari) {
+      texto.innerHTML = 'Toca <svg class="ios-ic" viewBox="0 0 24 24" fill="none" stroke="#b9ff00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> <b style="display:inline;font-size:14px">Compartir</b> en la barra de Safari y luego <b style="display:inline;font-size:14px">«Añadir a pantalla de inicio»</b>.';
+    } else {
+      texto.innerHTML = 'Abre <b style="display:inline;font-size:14px">freddysport.com/app</b> en <b style="display:inline;font-size:14px">Safari</b> para añadirla a tu pantalla de inicio.';
+    }
+    btn.textContent = 'Entendido';
+    mostrar();
+  }
+
+  btn.addEventListener('click', function () {
+    if (pedido) { pedido.prompt(); pedido.userChoice.then(function () { pedido = null; aviso.classList.remove('on'); }); }
+    else aviso.classList.remove('on');
+  });
+  document.getElementById('instNo').addEventListener('click', function () {
+    ls.set('fsInstNo', String(Date.now() + 7 * 864e5));
+    aviso.classList.remove('on');
+  });
+
+  if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }); });
+})();
+</script>
+</body>
+</html>
